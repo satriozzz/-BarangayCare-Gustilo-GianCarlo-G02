@@ -1,34 +1,83 @@
+
 {% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Edit Profile | MotoServe</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile | BarangayCare</title>
+
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+
     {% include 'includes/theme_assets.html' %}
     <script src="{% static 'js/profile-picture-preview.js' %}" defer></script>
 </head>
-<body>
+
+<body class="profile-page">
+
     {% include 'includes/theme_header.html' %}
-    <h1>Edit My Profile</h1>
 
-    <form method="POST" enctype="multipart/form-data" data-profile-picture-form>
-        {% csrf_token %}
-        <div class="profile-picture-editor">
-            {% if request.user.profile_picture %}
-                <img class="profile-picture-preview" src="{{ request.user.profile_picture.url }}" data-default-src="{% static 'images/default-avatar.svg' %}" data-profile-picture-preview alt="Current profile picture">
-            {% else %}
-                <img class="profile-picture-preview" src="{% static 'images/default-avatar.svg' %}" data-default-src="{% static 'images/default-avatar.svg' %}" data-profile-picture-preview alt="Default profile picture">
-            {% endif %}
-            <p>Choose a JPG, JPEG, or PNG image up to 2 MB. Use the clear checkbox to remove your current picture.</p>
-        </div>
+    <main class="profile-container">
 
-        {{ form.as_p }}
+        <section class="profile-card edit-profile-card">
 
-        <button type="submit">Save Changes</button>
-    </form>
+            <div class="profile-heading">
+                <h1>Edit My Profile</h1>
+                <p>Update your personal information and profile picture.</p>
+            </div>
 
-    <br>
-    <a href="{% url 'profile' %}">Cancel</a>
+            <form
+                method="POST"
+                enctype="multipart/form-data"
+                class="profile-edit-form"
+                data-profile-picture-form
+            >
+                {% csrf_token %}
+
+                <div class="profile-picture-editor">
+                    {% if request.user.profile_picture %}
+                        <img
+                            class="profile-picture-preview"
+                            src="{{ request.user.profile_picture.url }}"
+                            data-default-src="{% static 'images/default-avatar.svg' %}"
+                            data-profile-picture-preview
+                            alt="Current profile picture"
+                        >
+                    {% else %}
+                        <img
+                            class="profile-picture-preview"
+                            src="{% static 'images/default-avatar.svg' %}"
+                            data-default-src="{% static 'images/default-avatar.svg' %}"
+                            data-profile-picture-preview
+                            alt="Default profile picture"
+                        >
+                    {% endif %}
+
+                    <div class="profile-picture-help">
+                        <strong>Profile Picture</strong>
+                        <p>Choose a JPG, JPEG, or PNG image up to 2 MB.</p>
+                        <p>Use the clear checkbox to remove your current picture.</p>
+                    </div>
+                </div>
+
+                {{ form.as_p }}
+
+                <div class="profile-edit-actions">
+                    <button type="submit" class="profile-primary-button">
+                        Save Changes
+                    </button>
+
+                    <a href="{% url 'profile' %}" class="profile-cancel-button">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
 </body>
 </html>
-

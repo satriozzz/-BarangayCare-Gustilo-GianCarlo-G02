@@ -1,11 +1,20 @@
+{% load static %}
+
 <header class="topbar theme-only-topbar">
-    <div>
-        <strong>BarangayCare</strong>
-        <span>Health Center Management System</span>
-    </div>
-    <nav aria-label="Theme selection">
-        {% include 'includes/user_identity.html' %}
-        {% include "includes/theme_toggle.html" %}
+    <a class="brand" href="{% if request.user.is_authenticated and request.user.role == 'ADMIN' %}{% url 'admin_dashboard' %}{% elif request.user.is_authenticated and request.user.role == 'HEALTH_WORKER' %}{% url 'health_worker_dashboard' %}{% else %}{% url 'login' %}{% endif %}" aria-label="BarangayCare home">
+        <img src="{% static 'images/barangaycare-logo.png' %}" alt="BarangayCare" class="brand-logo">
+    </a>
+    <nav aria-label="Main navigation">
+        {% if request.user.is_authenticated %}
+            {% if request.user.role == 'ADMIN' %}<a href="{% url 'admin_dashboard' %}">Dashboard</a>{% elif request.user.role == 'HEALTH_WORKER' %}<a href="{% url 'health_worker_dashboard' %}">Dashboard</a>{% endif %}
+            {% include 'includes/user_identity.html' %}
+            <a href="{% url 'profile' %}">My Profile</a>
+        {% else %}
+            <a href="{% url 'login' %}">Log in</a>
+        {% endif %}
+        {% include 'includes/theme_toggle.html' %}
+        {% if request.user.is_authenticated %}
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+        {% endif %}
     </nav>
 </header>
-

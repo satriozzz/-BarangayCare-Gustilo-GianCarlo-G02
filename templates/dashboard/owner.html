@@ -35,11 +35,26 @@
                 <h1 id="welcome-title">Welcome, {{ request.user.first_name|default:request.user.username }}!</h1>
                 <p class="admin-welcome-description">Manage health center accounts, patient records, and patient visits from one place.</p>
             </div>
-            <div class="admin-welcome-art" aria-hidden="true">
+            
+            <div class="admin-welcome-art">
                 <span class="admin-art-circle admin-art-circle-back"></span>
                 <span class="admin-art-circle admin-art-circle-front"></span>
-                <span class="admin-art-cross">+</span>
+
+                {% if request.user.profile_picture %}
+                    <img
+                        class="admin-welcome-avatar"
+                        src="{{ request.user.profile_picture.url }}"
+                        alt="Your profile picture"
+                    >
+                {% else %}
+                    <img
+                        class="admin-welcome-avatar"
+                        src="{% static 'images/default-avatar.svg' %}"
+                        alt="Default profile picture"
+                    >
+                {% endif %}
             </div>
+
         </section>
 
         <section class="admin-management" aria-labelledby="management-title">

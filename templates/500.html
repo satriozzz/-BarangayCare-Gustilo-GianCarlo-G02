@@ -10,21 +10,15 @@
     {% include 'includes/theme_assets.html' %}
 </head>
 <body>
-    <header class="topbar">
-        <div>
-            <strong>BarangayCare</strong>
-            <span>Health Center Management System</span>
-        </div>
-            <nav aria-label="Theme selection">
-            {% include 'includes/theme_toggle.html' %}
-        </nav>
-    </header>
+        {% include 'includes/theme_header.html' %}
 
-    <main>
+    <main class="page-shell">
+        <section class="card error-card">
         <p class="eyebrow">ERROR 500</p>
         <h1>Something went wrong</h1>
         <p>We're sorry, but the server encountered an unexpected error. Please try again later.</p>
         <a href="{% url 'login' %}" class="status">Return to Login</a>
+        </section>
     </main>
 </body>
 </html>

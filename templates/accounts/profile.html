@@ -1,40 +1,100 @@
+
 {% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Profile | BarangayCare</title>
+
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+
     {% include 'includes/theme_assets.html' %}
 </head>
-<body>
+
+<body class="profile-page">
+
     {% include 'includes/theme_header.html' %}
-    <div class="profile-picture-display">
-        {% if request.user.profile_picture %}
-            <img class="profile-picture-large" src="{{ request.user.profile_picture.url }}" alt="Profile picture">
-        {% else %}
-            <img class="profile-picture-large" src="{% static 'images/default-avatar.svg' %}" alt="Default profile picture">
-        {% endif %}
-    </div>
-    <h1>My Profile</h1>
 
-    <p><strong>Username:</strong> {{ request.user.username }}</p>
-    <p><strong>First Name:</strong> {{ request.user.first_name }}</p>
-    <p><strong>Last Name:</strong> {{ request.user.last_name }}</p>
-    <p><strong>Email:</strong> {{ request.user.email }}</p>
-    <p><strong>Contact Number:</strong> {{ request.user.contact_number|default:"Not provided" }}</p>
-    <p><strong>Role:</strong> {{ request.user.get_role_display }}</p>
+    <main class="profile-container">
 
-    <a href="{% url 'profile_edit' %}">
-        <button type="button">Edit Profile</button>
-    </a>
+        <section class="profile-card">
 
-    <br><br>
+            <div class="profile-heading">
+                <div class="profile-picture-display">
+                    {% if request.user.profile_picture %}
+                        <img
+                            class="profile-picture-large"
+                            src="{{ request.user.profile_picture.url }}"
+                            alt="Profile picture"
+                        >
+                    {% else %}
+                        <img
+                            class="profile-picture-large"
+                            src="{% static 'images/default-avatar.svg' %}"
+                            alt="Default profile picture"
+                        >
+                    {% endif %}
+                </div>
 
-    {% if request.user.role == 'ADMIN' %}
-        <a href="{% url 'admin_dashboard' %}">Back to Dashboard</a>
-    {% elif request.user.role == 'HEALTH_WORKER' %}
-        <a href="{% url 'health_worker_dashboard' %}">Back to Dashboard</a>
-    {% endif %}
+                <h1>My Profile</h1>
+                <p>Manage your personal account information.</p>
+            </div>
+
+            <div class="profile-information">
+
+                <div class="profile-info-row">
+                    <span>Username</span>
+                    <strong>{{ request.user.username }}</strong>
+                </div>
+
+                <div class="profile-info-row">
+                    <span>First Name</span>
+                    <strong>{{ request.user.first_name|default:"Not provided" }}</strong>
+                </div>
+
+                <div class="profile-info-row">
+                    <span>Last Name</span>
+                    <strong>{{ request.user.last_name|default:"Not provided" }}</strong>
+                </div>
+
+                <div class="profile-info-row">
+                    <span>Email</span>
+                    <strong>{{ request.user.email }}</strong>
+                </div>
+
+                <div class="profile-info-row">
+                    <span>Contact Number</span>
+                    <strong>{{ request.user.contact_number|default:"Not provided" }}</strong>
+                </div>
+
+                <div class="profile-info-row">
+                    <span>Role</span>
+                    <strong>{{ request.user.get_role_display }}</strong>
+                </div>
+
+            </div>
+
+            <div class="profile-actions">
+                <a href="{% url 'profile_edit' %}" class="profile-primary-button">
+                    Edit Profile
+                </a>
+
+                {% if request.user.role == 'ADMIN' %}
+                    <a href="{% url 'admin_dashboard' %}" class="profile-back-link">
+                        Back to Dashboard
+                    </a>
+                {% elif request.user.role == 'HEALTH_WORKER' %}
+                    <a href="{% url 'health_worker_dashboard' %}" class="profile-back-link">
+                        Back to Dashboard
+                    </a>
+                {% endif %}
+            </div>
+
+        </section>
+
+    </main>
+
 </body>
 </html>
-

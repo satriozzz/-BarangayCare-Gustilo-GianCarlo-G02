@@ -12,6 +12,9 @@
 <body>
     {% include 'includes/theme_header.html' %}
 
+    <main class="page-shell">
+    <p class="eyebrow">HEALTH CENTER RECORDS</p>
+    <section class="card">
     <h1>Patient Visit Details</h1>
 
     <p><strong>Patient:</strong> {{ visit.patient }}</p>
@@ -28,6 +31,8 @@
     <a href="{% url 'visit_delete' visit.pk %}">Delete Visit</a>
     |
     <a href="{% url 'visit_list' %}">Back to Visits</a>
+    </section>
+    </main>
 
 </body>
 </html>

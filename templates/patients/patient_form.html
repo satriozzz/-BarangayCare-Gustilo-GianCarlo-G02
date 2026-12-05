@@ -9,18 +9,7 @@
     {% include 'includes/theme_assets.html' %}
 </head>
 <body>
-    <header class="topbar">
-        <div>
-            <strong>BarangayCare</strong>
-            <span>Patient Management</span>
-        </div>
-        <nav>
-                {% include 'includes/user_identity.html' %}
-                {% include 'includes/theme_toggle.html' %}
-            <a href="{% url 'patient_list' %}">Patient Records</a>
-            <a href="{% url 'profile' %}">My Profile</a>
-        </nav>
-    </header>
+        {% include 'includes/theme_header.html' %}
 
     <main>
         <p class="eyebrow">PATIENT MANAGEMENT</p>

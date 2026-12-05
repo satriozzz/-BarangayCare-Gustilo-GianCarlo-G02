@@ -11,18 +11,7 @@
 <body>
 
 
-    <header class="topbar">
-        <div>
-            <strong>BarangayCare</strong>
-            <span>Patient Management</span>
-        </div>
-        <nav>
-                {% include 'includes/user_identity.html' %}
-                {% include 'includes/theme_toggle.html' %}
-            <a href="{% url 'health_worker_dashboard' %}">Dashboard</a>
-            <a href="{% url 'profile' %}">My Profile</a>
-        </nav>
-    </header>
+        {% include 'includes/theme_header.html' %}
 
     <main>
         <p class="eyebrow">HEALTH CENTER RECORDS</p>

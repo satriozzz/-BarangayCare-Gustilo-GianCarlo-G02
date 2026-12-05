@@ -11,21 +11,7 @@
     {% include 'includes/theme_assets.html' %}
 </head>
 <body class="health-worker-dashboard">
-    <header class="topbar">
-        <div>
-            <strong>BarangayCare</strong>
-            <span>Health Worker workspace</span>
-        </div>
-        <nav>
-                {% include 'includes/user_identity.html' %}
-                {% include 'includes/theme_toggle.html' %}
-            <a href="{% url 'profile' %}">My Profile</a>
-            <form method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button type="submit">Log out</button>
-            </form>
-        </nav>
-    </header>
+        {% include 'includes/theme_header.html' %}
 
     <main>
         <p class="eyebrow">HEALTH WORKER</p>
