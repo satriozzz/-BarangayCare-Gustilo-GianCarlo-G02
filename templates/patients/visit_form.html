@@ -7,8 +7,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ title }} | BarangayCare</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% include 'includes/theme_assets.html' %}
 </head>
 <body>
+    {% include 'includes/theme_header.html' %}
 
     <h1>{{ title }}</h1>
 
@@ -37,3 +39,4 @@
 
 </body>
 </html>
+

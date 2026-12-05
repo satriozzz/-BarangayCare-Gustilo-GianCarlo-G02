@@ -129,6 +129,27 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
+# Profile pictures are stored in Supabase Storage using its S3-compatible API.
+# Keep the access keys in environment variables and never commit their values.
+STORAGES = {
+    'default': {
+        'BACKEND': 'storages.backends.s3.S3Storage',
+        'OPTIONS': {
+            'bucket_name': os.getenv('SUPABASE_STORAGE_BUCKET', 'profile-pictures'),
+            'endpoint_url': os.getenv('SUPABASE_S3_ENDPOINT_URL'),
+            'region_name': os.getenv('SUPABASE_S3_REGION'),
+            'access_key': os.getenv('SUPABASE_S3_ACCESS_KEY_ID'),
+            'secret_key': os.getenv('SUPABASE_S3_SECRET_ACCESS_KEY'),
+            'addressing_style': 'path',
+            'querystring_auth': True,
+            'querystring_expire': 3600,
+            'file_overwrite': False,
+        },
+    },
+    'staticfiles': {
+        'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
+    },
+}
 
 
 # Email
@@ -146,3 +167,4 @@ AUTHENTICATION_BACKENDS = ['accounts.backends.EmailBackend']
 
 LOGIN_URL = 'login'
 LOGOUT_REDIRECT_URL = 'login'
+

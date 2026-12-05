@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Patient Visits | BarangayCare</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% include 'includes/theme_assets.html' %}
 </head>
 <body>
 
@@ -17,6 +18,8 @@
         </div>
 
         <nav>
+                {% include 'includes/user_identity.html' %}
+                {% include 'includes/theme_toggle.html' %}
             <a href="{% url 'profile' %}">My Profile</a>
             <form method="post" action="{% url 'logout' %}">
                 {% csrf_token %}
@@ -97,3 +100,5 @@
 
 </body>
 </html>
+
+

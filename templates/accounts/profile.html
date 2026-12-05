@@ -4,8 +4,17 @@
 <head>
     <title>My Profile | BarangayCare</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% include 'includes/theme_assets.html' %}
 </head>
 <body>
+    {% include 'includes/theme_header.html' %}
+    <div class="profile-picture-display">
+        {% if request.user.profile_picture %}
+            <img class="profile-picture-large" src="{{ request.user.profile_picture.url }}" alt="Profile picture">
+        {% else %}
+            <img class="profile-picture-large" src="{% static 'images/default-avatar.svg' %}" alt="Default profile picture">
+        {% endif %}
+    </div>
     <h1>My Profile</h1>
 
     <p><strong>Username:</strong> {{ request.user.username }}</p>
@@ -28,3 +37,4 @@
     {% endif %}
 </body>
 </html>
+

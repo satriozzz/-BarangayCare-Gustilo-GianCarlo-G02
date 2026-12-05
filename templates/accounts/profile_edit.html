@@ -4,12 +4,23 @@
 <head>
     <title>Edit Profile | MotoServe</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% include 'includes/theme_assets.html' %}
+    <script src="{% static 'js/profile-picture-preview.js' %}" defer></script>
 </head>
 <body>
+    {% include 'includes/theme_header.html' %}
     <h1>Edit My Profile</h1>
 
-    <form method="POST">
+    <form method="POST" enctype="multipart/form-data" data-profile-picture-form>
         {% csrf_token %}
+        <div class="profile-picture-editor">
+            {% if request.user.profile_picture %}
+                <img class="profile-picture-preview" src="{{ request.user.profile_picture.url }}" data-default-src="{% static 'images/default-avatar.svg' %}" data-profile-picture-preview alt="Current profile picture">
+            {% else %}
+                <img class="profile-picture-preview" src="{% static 'images/default-avatar.svg' %}" data-default-src="{% static 'images/default-avatar.svg' %}" data-profile-picture-preview alt="Default profile picture">
+            {% endif %}
+            <p>Choose a JPG, JPEG, or PNG image up to 2 MB. Use the clear checkbox to remove your current picture.</p>
+        </div>
 
         {{ form.as_p }}
 
@@ -20,3 +31,4 @@
     <a href="{% url 'profile' %}">Cancel</a>
 </body>
 </html>
+
