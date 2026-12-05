@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Delete Patient | BarangayCare</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% include 'includes/theme_assets.html' %}
 </head>
 <body>
     <header class="topbar">
@@ -14,6 +15,8 @@
             <span>Patient Management</span>
         </div>
         <nav>
+                {% include 'includes/user_identity.html' %}
+                {% include 'includes/theme_toggle.html' %}
             <a href="{% url 'patient_list' %}">Patient Records</a>
             <a href="{% url 'profile' %}">My Profile</a>
         </nav>
@@ -39,3 +42,5 @@
     </main>
 </body>
 </html>
+
+

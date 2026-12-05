@@ -124,3 +124,23 @@ https://github.com/satriozzz/-BarangayCare-Gustilo-GianCarlo-G02
 Gian Carlo Gustilo  
 BS Information Technology  
 Cebu Institute of Technology–University
+## Profile Picture Storage
+
+Profile pictures use a private Supabase Storage bucket through its S3-compatible API. Django generates signed URLs for displaying images; those URLs expire after one hour.
+
+1. In Supabase, create a private Storage bucket named `profile-pictures`.
+2. In the Storage S3 configuration, enable the S3 protocol and generate a server-side access key and secret key. Copy the endpoint and region shown there.
+3. Add the following variables to `.env` for local development and to your deployment environment for production. Use the values from your Supabase project's S3 configuration; do not commit real credentials.
+
+   ```env
+   SUPABASE_STORAGE_BUCKET=profile-pictures
+   SUPABASE_S3_ENDPOINT_URL=https://your-project-ref.storage.supabase.co/storage/v1/s3
+   SUPABASE_S3_REGION=your-project-region
+   SUPABASE_S3_ACCESS_KEY_ID=your-server-side-access-key
+   SUPABASE_S3_SECRET_ACCESS_KEY=your-server-side-secret-key
+   ```
+
+4. Install the updated requirements with `py -m pip install -r requirements.txt`.
+5. Apply the profile picture database migration with `py manage.py migrate`.
+
+Keep the bucket private. The S3 credentials are used only by the Django server and must never be placed in browser code.

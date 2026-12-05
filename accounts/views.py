@@ -36,6 +36,7 @@ def profile_edit(request):
     if request.method == 'POST':
         form = ProfileUpdateForm(
             request.POST,
+            request.FILES,
             instance=request.user
         )
 
@@ -58,7 +59,7 @@ def staff_create(request):
         raise PermissionDenied
 
     if request.method == 'POST':
-        form = CustomUserCreationForm(request.POST)
+        form = CustomUserCreationForm(request.POST, request.FILES)
 
         if form.is_valid():
             form.save()

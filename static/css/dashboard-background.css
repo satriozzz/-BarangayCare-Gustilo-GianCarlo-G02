@@ -1,0 +1,24 @@
+/* Preserve dashboard sizing while the shared stylesheet handles the background. */
+body.admin-dashboard,
+body.health-worker-dashboard {
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+.health-worker-dashboard main {
+    width: min(1200px, 100%);
+    margin: 0 auto;
+    padding: 0 28px 28px;
+}
+
+@media (max-width: 700px) {
+    .health-worker-dashboard .topbar {
+        padding: 14px 18px;
+    }
+
+    .health-worker-dashboard main {
+        padding: 0 18px 24px;
+    }
+}

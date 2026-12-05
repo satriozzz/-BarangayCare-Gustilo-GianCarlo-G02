@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Default profile picture">
+  <circle cx="64" cy="64" r="64" fill="#e9f5ed"/>
+  <circle cx="64" cy="46" r="23" fill="#16834b"/>
+  <path d="M20 119c5-25 22-39 44-39s39 14 44 39" fill="#16834b"/>
+</svg>

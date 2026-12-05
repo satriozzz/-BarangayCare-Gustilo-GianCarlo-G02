@@ -1,0 +1,22 @@
+{% load static %}
+<script>
+    (function () {
+        var savedTheme = null;
+
+        try {
+            savedTheme = localStorage.getItem("barangaycare-theme");
+        } catch (error) {
+            // Use the system preference when browser storage is unavailable.
+        }
+
+        var followsDarkPreference = window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var startingTheme = savedTheme === "light" || savedTheme === "dark"
+            ? savedTheme
+            : (followsDarkPreference ? "dark" : "light");
+
+        document.documentElement.setAttribute("data-theme", startingTheme);
+    })();
+</script>
+<script src="{% static 'js/theme.js' %}" defer></script>
+

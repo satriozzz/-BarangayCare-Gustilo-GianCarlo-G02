@@ -7,6 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create Staff Account | BarangayCare</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% include 'includes/theme_assets.html' %}
+    <script src="{% static 'js/profile-picture-preview.js' %}" defer></script>
 </head>
 <body>
     <header class="topbar">
@@ -15,6 +17,8 @@
             <span>Staff Management</span>
         </div>
         <nav>
+                {% include 'includes/user_identity.html' %}
+                {% include 'includes/theme_toggle.html' %}
             <a href="{% url 'admin_dashboard' %}">Dashboard</a>
             <a href="{% url 'profile' %}">My Profile</a>
         </nav>
@@ -26,8 +30,12 @@
         <p>Register a staff member who can access the health center system.</p>
 
         <section class="card">
-            <form method="post">
+            <form method="post" enctype="multipart/form-data" data-profile-picture-form>
                 {% csrf_token %}
+                <div class="profile-picture-editor">
+                    <img class="profile-picture-preview" src="{% static 'images/default-avatar.svg' %}" data-default-src="{% static 'images/default-avatar.svg' %}" data-profile-picture-preview alt="Profile picture preview">
+                    <p>Profile picture is optional. Choose a JPG, JPEG, or PNG image up to 2 MB.</p>
+                </div>
 
                 {% if form.non_field_errors %}
                     {{ form.non_field_errors }}
@@ -48,3 +56,6 @@
     </main>
 </body>
 </html>
+
+
+

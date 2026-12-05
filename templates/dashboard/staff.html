@@ -7,14 +7,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Health Worker Dashboard | BarangayCare</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard-background.css' %}">
+    {% include 'includes/theme_assets.html' %}
 </head>
-<body>
+<body class="health-worker-dashboard">
     <header class="topbar">
         <div>
             <strong>BarangayCare</strong>
             <span>Health Worker workspace</span>
         </div>
         <nav>
+                {% include 'includes/user_identity.html' %}
+                {% include 'includes/theme_toggle.html' %}
             <a href="{% url 'profile' %}">My Profile</a>
             <form method="post" action="{% url 'logout' %}">
                 {% csrf_token %}
@@ -60,3 +64,6 @@
     </main>
 </body>
 </html>
+
+
+
