@@ -4,6 +4,21 @@
 
 BarangayCare is a Django web application for authorized staff at a single barangay health center. It centralizes patient and visit records, medicine inventory by batch, medicine dispensing, and operational reports in a PostgreSQL database.
 
+## Live Deployment
+
+**Application URL:** https://barangaycare-gustilo-giancarlo-g02.onrender.com/
+
+## Test Accounts
+
+Use these dedicated test accounts to explore the application's role-based features.
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `giancarlo.gustilo@cit.edu` | `Champagne2004` |
+| Health Worker | `phoenixvalo@gmail.com` | `bogart2004` |
+
+*These accounts are intended for testing only. Do not use personal or production account credentials.*
+
 ## Users
 
 - **Admin:** manages Health Worker accounts, patient and visit records, medicine categories and medicines, stock batches, dispensing records, and reports.
@@ -29,7 +44,7 @@ BarangayCare is a Django web application for authorized staff at a single barang
 - Supabase Storage through its private S3-compatible API for profile pictures
 - HTML, CSS, JavaScript
 
-## Local setup (Windows)
+## Local Setup (Windows)
 
 1. Create and activate a virtual environment:
 
@@ -63,31 +78,25 @@ BarangayCare is a Django web application for authorized staff at a single barang
 
 The project requires PostgreSQL; SQLite is not supported by the current settings.
 
-## Production deployment preparation
+## Production Deployment
 
-Hosting provider configuration differs, so configure the following as protected environment variables in the chosen host. Never copy real secrets into this README, source files, templates, or browser JavaScript.
+BarangayCare is deployed using **Render** with **Supabase PostgreSQL** and Supabase Storage.
 
-- `SECRET_KEY`: a unique, strong production key.
-- `DEBUG=False`.
-- `ALLOWED_HOSTS`: comma-separated production hostnames, without schemes (for example, `care.example.org`).
-- `CSRF_TRUSTED_ORIGINS`: comma-separated full origins including `https://` (for example, `https://care.example.org`).
-- `DATABASE_URL`: production PostgreSQL connection URL with TLS support.
-- `SUPABASE_STORAGE_BUCKET`, `SUPABASE_S3_ENDPOINT_URL`, `SUPABASE_S3_REGION`, `SUPABASE_S3_ACCESS_KEY_ID`, `SUPABASE_S3_SECRET_ACCESS_KEY`: server-side access to the existing private `profile-pictures` bucket.
-- `SECURE_SSL_REDIRECT=True`, `SESSION_COOKIE_SECURE=True`, and `CSRF_COOKIE_SECURE=True` when HTTPS is enabled. These default to enabled when `DEBUG=False`.
-- `SECURE_PROXY_SSL_HEADER_ENABLED=True` only if the host's trusted reverse proxy sets `X-Forwarded-Proto` and prevents clients from spoofing it. Otherwise leave it `False`.
-- Keep `SECURE_HSTS_SECONDS=0` until HTTPS is verified on every production route. Increase it only after deployment checks; enable subdomains or preload only if every affected domain is HTTPS-ready.
+Deployment steps:
 
-For a first deployment, configure environment variables and HTTPS at the host, then run these commands in the release environment:
+1. Prepare the production PostgreSQL database using Supabase.
+2. Configure the required production environment variables in Render, including database, Django security, allowed-host, and Supabase Storage settings.
+3. Connect the GitHub repository to the Render web service.
+4. Configure the production build and start commands and static file handling.
+5. Deploy the application through Render.
+6. Apply database migrations and prepare static files as required by the deployment configuration.
+7. Open the deployed application and verify that login, role-based access, and the system's main features work correctly.
 
-```cmd
-py manage.py check --deploy
-py manage.py migrate --noinput
-py manage.py collectstatic --noinput
-```
+**Live application:** https://barangaycare-gustilo-giancarlo-g02.onrender.com/
 
-Serve the collected files from `STATIC_ROOT` (`staticfiles`) using the hosting platform or a configured static file server. Configure persistent PostgreSQL and private Supabase Storage before accepting real records. Confirm backups, allowed hosts, CSRF origins, HTTPS redirects, static files, and signed profile image URLs on the selected host. This repository has not been deployed to a hosting provider.
+Never commit `.env` files, database credentials, secret keys, or other private configuration values to the repository.
 
-## Tests and checks
+## Tests and Checks
 
 Run the automated suite and Django checks with:
 
@@ -96,8 +105,12 @@ py manage.py check
 py manage.py test --keepdb
 ```
 
-For the production security checklist, set deployment environment values in the host and run `py manage.py check --deploy` before release.
+For the production security checklist, set deployment environment values in the host and run:
+
+```cmd
+py manage.py check --deploy
+```
 
 ## Documentation
 
-Project design and completion documents are maintained separately from application source files.
+Project design and completion documents are maintained separately in the `docs/` directory.
