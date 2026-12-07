@@ -1,11 +1,5 @@
-{% load static %}
 {% if request.user.is_authenticated %}
-<div class="user-identity">
-    {% if request.user.profile_picture %}
-        <img class="user-avatar" src="{{ request.user.profile_picture.url }}" alt="">
-    {% else %}
-        <img class="user-avatar" src="{% static 'images/default-avatar.svg' %}" alt="">
-    {% endif %}
-    <span class="user-identity-name">{{ request.user.first_name|default:request.user.username }}</span>
-</div>
+<span class="user-identity">
+    <span class="user-identity-name">{{ request.user.email|default:request.user.username }}</span>
+</span>
 {% endif %}

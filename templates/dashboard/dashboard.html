@@ -3,22 +3,22 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>MotoServe | Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BarangayCare | Dashboard</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     {% include 'includes/theme_assets.html' %}
 </head>
 <body>
     {% include 'includes/theme_header.html' %}
 
-    <h1>Welcome to MotoServe!</h1>
+    <main class="page-shell">
+    <section class="card">
+    <h1>Welcome to BarangayCare!</h1>
 
     <p>You are logged in as {{ request.user.username }}.</p>
     <p>Your role: {{ request.user.role }}</p>
-
-    <form method="POST" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit">Logout</button>
-    </form>
+    </section>
+    </main>
 </body>
 </html>
 

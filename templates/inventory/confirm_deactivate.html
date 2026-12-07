@@ -1,0 +1,24 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Deactivate {{ object_type }} | Medicine Inventory{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">INVENTORY SETUP</p>
+    <section class="card">
+        <h1>Deactivate {{ object_type|title }}</h1>
+        <p>
+            Deactivate
+            {% if object_type == 'category' %}{{ object.name }}{% else %}{{ object }}{% endif %}?
+            Existing stock and records will be preserved.
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit">Confirm Deactivation</button>
+            {% if cancel_pk %}
+                <a href="{% url cancel_url cancel_pk %}">Cancel</a>
+            {% else %}
+                <a href="{% url cancel_url %}">Cancel</a>
+            {% endif %}
+        </form>
+    </section>
+{% endblock %}

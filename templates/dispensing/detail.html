@@ -1,0 +1,54 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Dispense {{ dispense.pk }} | BarangayCare{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">DISPENSING RECORD</p>
+    <div class="page-heading">
+        <div>
+            <h1>Dispense #{{ dispense.pk }}</h1>
+            <p>{{ dispense.dispensed_at|date:'F d, Y h:i A' }}</p>
+        </div>
+        <a href="{% url 'dispense_list' %}">Back to Dispensing</a>
+    </div>
+
+    <section class="card">
+        <h2>Visit Details</h2>
+        <p><strong>Patient:</strong> {{ dispense.visit.patient }}</p>
+        <p><strong>Visit date:</strong> {{ dispense.visit.visit_date|date:'F d, Y' }}</p>
+        <p><strong>Purpose:</strong> {{ dispense.visit.get_purpose_display }}</p>
+        <p><strong>Recorded by:</strong> {{ dispense.recorded_by.get_full_name|default:dispense.recorded_by.username }}</p>
+        <p><strong>Notes:</strong> {{ dispense.notes|default:'No notes provided.' }}</p>
+        <a href="{% url 'visit_detail' dispense.visit.pk %}">View patient visit</a>
+    </section>
+
+    <section class="card">
+        <h2>Dispensed Medicines</h2>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Quantity Dispensed</th>
+                        <th>Directions</th>
+                        <th>Stock Batches</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in dispense.lines.all %}
+                        <tr>
+                            <td>{{ line.medicine.generic_name }} {{ line.medicine.strength }} ({{ line.medicine.form }})</td>
+                            <td>{{ line.quantity_requested }} {{ line.medicine.dispensing_unit }}</td>
+                            <td>{{ line.directions|default:'—' }}</td>
+                            <td>
+                                {% for allocation in line.allocations.all %}
+                                    {{ allocation.stock_batch.batch_number }}: {{ allocation.quantity }}{% if not forloop.last %}<br>{% endif %}
+                                {% endfor %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

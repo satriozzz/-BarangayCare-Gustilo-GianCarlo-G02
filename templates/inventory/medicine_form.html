@@ -1,0 +1,40 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}{{ title }} | Medicine Inventory{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">MEDICINE CATALOG</p>
+    <h1>{{ title }}</h1>
+    <p>Enter the catalog details and the stock threshold used for low-stock monitoring.</p>
+
+    <section class="card">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <p{% if field.name == 'category' %} class="category-field"{% endif %}>
+                    {{ field.label_tag }}
+                    {% if field.name == 'category' and not medicine %}
+                        <span class="category-field-row">
+                            {{ field }}
+                            <a class="button category-create-link" href="{% url 'category_create' %}?return_to=medicine_create">+ Create Category</a>
+                        </span>
+                        {% if not has_categories %}
+                            <span class="helptext category-empty-state">No active medicine categories are available yet. Create a category to continue.</span>
+                        {% endif %}
+                    {% else %}
+                        {{ field }}
+                    {% endif %}
+                    {{ field.errors }}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                </p>
+            {% endfor %}
+            <button type="submit">Save Medicine</button>
+            {% if medicine %}
+                <a href="{% url 'medicine_detail' medicine.pk %}">Cancel</a>
+            {% else %}
+                <a href="{% url 'inventory_home' %}">Cancel</a>
+            {% endif %}
+        </form>
+    </section>
+{% endblock %}

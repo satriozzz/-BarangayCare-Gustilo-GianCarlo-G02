@@ -1,0 +1,275 @@
+
+/* =========================================
+   BARANGAYCARE - LOGIN PAGE
+========================================= */
+
+/* Override global body styling */
+body.login-page {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    margin: 0;
+    padding: 70px 20px 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+}
+
+/* Main login wrapper */
+.login-container {
+    width: 100%;
+    max-width: 500px;
+    margin: auto;
+}
+
+/* =========================================
+   BRANDING
+========================================= */
+
+.login-brand {
+    width: 100%;
+    margin: 0 auto 28px;
+    text-align: center;
+}
+
+.login-logo {
+    display: block;
+
+    /* Your logo is horizontal, not square */
+    width: 480px;
+    max-width: 85%;
+    height: auto;
+
+    margin: 0 auto 18px;
+    object-fit: contain;
+}
+
+.login-brand h1 {
+    margin: 0 0 5px;
+    color: var(--primary);
+    font-size: 32px;
+    font-weight: 750;
+}
+
+.login-brand p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* =========================================
+   LOGIN CARD
+========================================= */
+
+.login-card {
+    width: 100%;
+    padding: 40px;
+    margin: 0;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.login-heading {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.login-heading h2 {
+    margin: 0 0 8px;
+    color: var(--text);
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.login-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* =========================================
+   FORM
+========================================= */
+
+.login-form {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.login-field {
+    width: 100%;
+    margin-bottom: 22px;
+}
+
+.login-field label {
+    display: block;
+    margin-bottom: 9px;
+
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.login-field input {
+    display: block;
+
+    width: 100%;
+    max-width: none;
+    height: 54px;
+
+    padding: 0 16px;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    background: var(--surface-alt);
+    color: var(--text);
+
+    font-size: 16px;
+    font-family: inherit;
+
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.login-field input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--focus);
+}
+
+/* =========================================
+   LOGIN BUTTON
+========================================= */
+
+.login-button {
+    display: block;
+
+    width: 100%;
+    min-height: 54px;
+
+    margin: 12px 0 0;
+    padding: 13px 18px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: var(--primary);
+    color: white;
+
+    font-size: 17px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.login-button:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+/* =========================================
+   ERRORS AND MESSAGES
+========================================= */
+
+.login-error,
+.field-error {
+    margin-top: 7px;
+    color: var(--danger);
+    font-size: 13px;
+}
+
+.login-messages {
+    margin-bottom: 20px;
+}
+
+.login-messages p {
+    padding: 12px 14px;
+    margin: 0 0 10px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 14px;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.login-footer {
+    margin: 28px 0 0;
+    color: var(--muted);
+
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* =========================================
+   THEME TOGGLE
+========================================= */
+
+body.login-page .theme-toggle {
+    position: fixed;
+    top: 22px;
+    right: 24px;
+    z-index: 1000;
+
+    margin: 0;
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 600px) {
+
+    body.login-page {
+        padding: 80px 16px 30px;
+    }
+
+    .login-container {
+        max-width: 100%;
+    }
+
+    .login-logo {
+        width: 260px;
+    }
+
+    .login-brand h1 {
+        font-size: 27px;
+    }
+
+    .login-card {
+        padding: 28px 22px;
+    }
+
+    .login-heading h2 {
+        font-size: 24px;
+    }
+
+    body.login-page .theme-toggle {
+        top: 14px;
+        right: 14px;
+    }
+}

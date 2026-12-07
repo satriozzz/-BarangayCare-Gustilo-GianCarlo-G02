@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Center Settings | BarangayCare</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% include 'includes/theme_assets.html' %}
+</head>
+<body>
+    {% include 'includes/theme_header.html' %}
+    <main class="page-shell health-center-settings-page">
+        {% if messages %}
+            {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
+        {% endif %}
+        <p class="eyebrow">ADMINISTRATION</p>
+        <h1>Health Center Settings</h1>
+        <p>These details are shared across the BarangayCare dashboards.</p>
+        <section class="card health-center-settings-card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                {% for field in form %}
+                    <p>
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {{ field.errors }}
+                        {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                    </p>
+                {% endfor %}
+                {% if health_center.logo %}
+                    <div class="current-center-logo">
+                        <span>Current logo</span>
+                        <img src="{{ health_center.logo.url }}" alt="Current {{ health_center.name }} logo">
+                    </div>
+                {% endif %}
+                <div class="settings-actions">
+                    <button type="submit">Save Settings</button>
+                    <a href="{% url 'admin_dashboard' %}">Back to Dashboard</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

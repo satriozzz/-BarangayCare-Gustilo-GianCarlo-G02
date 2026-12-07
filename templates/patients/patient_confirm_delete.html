@@ -4,30 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Delete Patient | BarangayCare</title>
+    <title>Deactivate Patient | BarangayCare</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     {% include 'includes/theme_assets.html' %}
 </head>
 <body>
-    <header class="topbar">
-        <div>
-            <strong>BarangayCare</strong>
-            <span>Patient Management</span>
-        </div>
-        <nav>
-                {% include 'includes/user_identity.html' %}
-                {% include 'includes/theme_toggle.html' %}
-            <a href="{% url 'patient_list' %}">Patient Records</a>
-            <a href="{% url 'profile' %}">My Profile</a>
-        </nav>
-    </header>
+        {% include 'includes/theme_header.html' %}
 
     <main>
         <p class="eyebrow">PATIENT MANAGEMENT</p>
-        <h1>Delete Patient</h1>
+        <h1>Deactivate Patient</h1>
 
         <section class="card">
-            <p>Are you sure you want to delete this patient record?</p>
+            <p>Are you sure you want to deactivate this patient record? Their visit history will be preserved.</p>
 
             <h2>{{ patient.last_name }}, {{ patient.first_name }} {{ patient.middle_name }}</h2>
 
@@ -35,7 +24,7 @@
 
             <form method="post">
                 {% csrf_token %}
-                <button type="submit">Confirm Delete</button>
+                <button type="submit">Confirm Deactivation</button>
                 <a href="{% url 'patient_detail' patient.pk %}">Cancel</a>
             </form>
         </section>

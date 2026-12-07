@@ -9,18 +9,7 @@
     {% include 'includes/theme_assets.html' %}
 </head>
 <body>
-    <header class="topbar">
-        <div>
-            <strong>BarangayCare</strong>
-            <span>Patient Management</span>
-        </div>
-        <nav>
-                {% include 'includes/user_identity.html' %}
-                {% include 'includes/theme_toggle.html' %}
-            <a href="{% url 'patient_list' %}">Patient Records</a>
-            <a href="{% url 'profile' %}">My Profile</a>
-        </nav>
-    </header>
+        {% include 'includes/theme_header.html' %}
 
     <main>
         <p class="eyebrow">PATIENT MANAGEMENT</p>
@@ -34,10 +23,18 @@
             <p><strong>Sex:</strong> {{ patient.get_sex_display }}</p>
             <p><strong>Address:</strong> {{ patient.address }}</p>
             <p><strong>Contact Number:</strong> {{ patient.contact_number|default:"Not provided" }}</p>
+            <p><strong>Status:</strong> {% if patient.is_active %}Active{% else %}Inactive{% endif %}</p>
             <p><strong>Registered:</strong> {{ patient.created_at|date:"M d, Y h:i A" }}</p>
 
             <a href="{% url 'patient_update' patient.pk %}" class="button">Edit Patient</a>
-            <a href="{% url 'patient_delete' patient.pk %}" class="button">Delete Patient</a>
+            {% if patient.is_active %}
+                <a href="{% url 'patient_delete' patient.pk %}" class="button">Deactivate Patient</a>
+            {% else %}
+                <form method="post" action="{% url 'patient_reactivate' patient.pk %}" class="inline-action-form">
+                    {% csrf_token %}
+                    <button type="submit">Reactivate Patient</button>
+                </form>
+            {% endif %}
             <a href="{% url 'patient_list' %}">Back to Records</a>
         </section>
     </main>

@@ -1,0 +1,74 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}{{ medicine.generic_name }} | Medicine Inventory{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">MEDICINE CATALOG</p>
+    <div class="page-heading">
+        <div>
+            <h1>{{ medicine.generic_name }} {{ medicine.strength }}</h1>
+            <p>{{ medicine.brand_name|default:'Generic' }} · {{ medicine.form }} · {{ medicine.category.name }}</p>
+        </div>
+        <div>
+            <a href="{% url 'medicine_update' medicine.pk %}" class="button">Edit Medicine</a>
+            {% if medicine.is_active %}
+                <a href="{% url 'stock_batch_create' medicine.pk %}" class="button">+ Receive Stock</a>
+                <a href="{% url 'medicine_deactivate' medicine.pk %}">Deactivate</a>
+            {% endif %}
+            <a href="{% url 'inventory_home' %}">Back to Inventory</a>
+        </div>
+    </div>
+
+    <section class="card">
+        <h2>Medicine Details</h2>
+        <p><strong>Catalog code:</strong> {{ medicine.code }}</p>
+        <p><strong>Category:</strong> {{ medicine.category.name }}</p>
+        <p><strong>Dispensing unit:</strong> {{ medicine.dispensing_unit }}</p>
+        <p><strong>Available unexpired stock:</strong> {{ medicine.available_stock }} {{ medicine.dispensing_unit }}</p>
+        <p><strong>Low-stock threshold:</strong> {{ medicine.low_stock_threshold }} {{ medicine.dispensing_unit }}</p>
+        <p><strong>Status:</strong> {% if medicine.is_active %}Active{% else %}Inactive{% endif %}</p>
+    </section>
+
+    <section class="card">
+        <h2>Stock Batches</h2>
+        {% if batches %}
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Batch Number</th>
+                            <th>Received</th>
+                            <th>Expires</th>
+                            <th>Quantity Received</th>
+                            <th>Quantity Remaining</th>
+                            <th>Recorded By</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for batch in batches %}
+                            <tr>
+                                <td>{{ batch.batch_number }}</td>
+                                <td>{{ batch.received_on|date:'M d, Y' }}</td>
+                                <td>{{ batch.expires_on|date:'M d, Y' }}</td>
+                                <td>{{ batch.quantity_received }} {{ medicine.dispensing_unit }}</td>
+                                <td>{{ batch.quantity_remaining }} {{ medicine.dispensing_unit }}</td>
+                                <td>{{ batch.created_by.get_full_name|default:batch.created_by.username }}</td>
+                                <td>
+                                    {% if batch.quantity_remaining == 0 %}Depleted
+                                    {% elif batch.expires_on < today %}Expired
+                                    {% elif batch.expires_on <= near_expiry_end %}Near expiry
+                                    {% else %}Available{% endif %}
+                                </td>
+                                <td><a href="{% url 'stock_batch_update' batch.pk %}">Edit details</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No stock batches have been received for this medicine.</p>
+        {% endif %}
+    </section>
+{% endblock %}

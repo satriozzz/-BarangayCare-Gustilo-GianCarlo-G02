@@ -1,0 +1,32 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}{{ title }} | Medicine Inventory{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">STOCK BATCH</p>
+    <h1>{{ title }}</h1>
+    <p><strong>Medicine:</strong> {{ medicine.generic_name }} {{ medicine.strength }} · {{ medicine.form }}</p>
+
+    <section class="card">
+        {% if batch %}
+            <p><strong>Quantity received:</strong> {{ batch.quantity_received }} {{ medicine.dispensing_unit }}</p>
+            <p><strong>Quantity remaining:</strong> {{ batch.quantity_remaining }} {{ medicine.dispensing_unit }}</p>
+            <p>Receipt quantities are preserved. This form updates only the batch label and dates.</p>
+        {% else %}
+            <p>Newly received stock is added to the current quantity for this batch.</p>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <p>
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </p>
+            {% endfor %}
+            <button type="submit">Save Batch</button>
+            <a href="{% url 'medicine_detail' medicine.pk %}">Cancel</a>
+        </form>
+    </section>
+{% endblock %}
