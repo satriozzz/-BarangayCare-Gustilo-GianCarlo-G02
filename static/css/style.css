@@ -380,25 +380,13 @@ tr:last-child td {
 
 
 
-/* PROFILE PICTURES */
+/* Authenticated navigation identity; profile pictures remain on profile pages and team cards. */
 .user-identity {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    margin: 0 4px 0 0;
+    margin: 0;
     color: var(--text);
     white-space: nowrap;
-}
-
-.user-avatar {
-    display: block;
-    width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
-    border: 2px solid var(--border);
-    border-radius: 50%;
-    background: var(--surface-alt);
-    object-fit: cover;
 }
 
 .user-identity-name {
@@ -680,6 +668,87 @@ body:not(.admin-dashboard):not(.login-page):not(.profile-page) > main {
     min-height: 42px;
 }
 
+.search-form select {
+    flex: 1 1 170px;
+    width: auto;
+    max-width: 260px;
+    min-height: 42px;
+}
+
+.inventory-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    margin: 0;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.filter-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    margin: 0;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.search-form .inventory-checkbox input[type="checkbox"] {
+    flex: 0 0 17px;
+    width: 17px;
+    min-height: 17px;
+    margin: 0;
+    accent-color: var(--primary);
+}
+
+.search-form .filter-checkbox input[type="checkbox"] {
+    flex: 0 0 17px;
+    width: 17px;
+    min-height: 17px;
+    margin: 0;
+    accent-color: var(--primary);
+}
+
+.inline-action-form {
+    display: inline-block;
+    margin: 0;
+}
+
+.inline-action-form button {
+    min-height: 34px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.secondary-button {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+}
+
+.secondary-button:hover {
+    border-color: var(--primary);
+    background: var(--surface);
+    color: var(--text);
+}
+
+.dispense-line {
+    margin: 14px 0;
+    padding: 20px;
+    background: var(--surface-alt);
+}
+
+.dispense-line h3 {
+    margin-top: 0;
+}
+
+.dispense-line p:last-of-type {
+    margin-bottom: 14px;
+}
+
 .table-responsive {
     width: 100%;
     overflow-x: auto;
@@ -772,6 +841,11 @@ tbody tr:hover {
         flex-basis: 100%;
     }
 
+    .search-form select {
+        flex-basis: 100%;
+        max-width: none;
+    }
+
     .search-form button {
         flex: 0 0 auto;
     }
@@ -784,3 +858,200 @@ tbody tr:hover {
         animation-duration: 0.01ms !important;
     }
 }
+
+
+/* Compact shared navigation used across authenticated pages. */
+.topbar nav {
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+.topbar nav > a,
+.topbar nav > form,
+.topbar nav > .theme-toggle {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.topbar nav > .user-profile-link {
+    padding: 4px 8px;
+}
+
+.topbar nav .user-identity {
+    margin: 0;
+}
+
+.topbar nav .user-identity-name {
+    max-width: 190px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.category-field-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.category-field-row select {
+    flex: 1 1 240px;
+    min-width: min(100%, 220px);
+}
+
+.category-create-link {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.category-empty-state {
+    margin-top: 8px;
+}
+
+@media (max-width: 700px) {
+    .topbar nav {
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .topbar nav .user-identity-name {
+        max-width: min(36vw, 150px);
+    }
+
+    .category-field-row {
+        align-items: stretch;
+    }
+}
+
+
+/* Health center branding in the Health Worker dashboard and settings form. */
+.health-worker-dashboard > main {
+    padding-top: 28px;
+}
+
+.health-worker-welcome {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 24px;
+    padding: 22px 25px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.health-worker-welcome h1 {
+    margin: 0 0 3px;
+    font-size: clamp(23px, 3vw, 30px);
+}
+
+.health-worker-welcome .eyebrow { margin: 0 0 2px; }
+.health-worker-welcome .health-center-location { margin: 0; color: var(--muted); }
+.health-worker-intro { margin: 7px 0 0; }
+
+.health-center-logo,
+.health-center-mark {
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface-alt);
+    object-fit: contain;
+}
+
+.health-center-mark {
+    display: grid;
+    place-items: center;
+    border-color: rgba(42, 119, 190, .22);
+    background: rgba(42, 119, 190, .10);
+    color: #2877be;
+    font-size: 38px;
+    font-weight: 500;
+    line-height: 1;
+}
+
+:root[data-theme="dark"] .health-center-mark {
+    border-color: rgba(131, 195, 250, .25);
+    background: rgba(97, 171, 238, .16);
+    color: #83c3fa;
+}
+
+.health-worker-dashboard .worker-card-mark {
+    display: inline-grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    margin-bottom: 14px;
+    border-radius: 11px;
+    background: rgba(22, 132, 84, .12);
+    color: #168454;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .03em;
+}
+
+.health-worker-dashboard .worker-card-patients .worker-card-mark { background: rgba(42,119,190,.12); color: #2877be; }
+.health-worker-dashboard .worker-card-visits .worker-card-mark { background: rgba(18,153,162,.12); color: #128891; }
+.health-worker-dashboard .worker-card-dispensing .worker-card-mark { background: rgba(41,130,163,.12); color: #287fa0; }
+.health-worker-dashboard .worker-card-reports .worker-card-mark { background: rgba(96,103,186,.12); color: #5965b3; }
+
+:root[data-theme="dark"] .health-worker-dashboard .worker-card-mark { background: rgba(72,199,122,.16); color: #66dc91; }
+:root[data-theme="dark"] .health-worker-dashboard .worker-card-patients .worker-card-mark { background: rgba(97,171,238,.18); color: #83c3fa; }
+:root[data-theme="dark"] .health-worker-dashboard .worker-card-visits .worker-card-mark { background: rgba(84,205,205,.16); color: #76dddd; }
+:root[data-theme="dark"] .health-worker-dashboard .worker-card-dispensing .worker-card-mark { background: rgba(97,190,220,.16); color: #8edcf5; }
+:root[data-theme="dark"] .health-worker-dashboard .worker-card-reports .worker-card-mark { background: rgba(157,164,245,.16); color: #b6bcff; }
+
+.health-worker-footer {
+    margin: 24px 0 8px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.health-worker-footer span { padding: 0 5px; color: var(--primary); }
+
+.health-center-settings-page > p:not(.eyebrow) { margin-top: -3px; }
+.health-center-settings-card { max-width: 760px; }
+.current-center-logo { display: flex; align-items: center; gap: 12px; margin: 4px 0 18px; color: var(--muted); font-size: 13px; }
+.current-center-logo img { width: 76px; height: 76px; padding: 5px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-alt); object-fit: contain; }
+.settings-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.settings-actions a { margin: 0; padding: 8px 12px; }
+
+/* Chart and inventory status colors are tuned for both theme palettes. */
+.visit-purpose-chart { display: grid; gap: 12px; margin: 16px 0 20px; }
+.visit-purpose-row { display: grid; gap: 5px; }
+.visit-purpose-label { display: flex; justify-content: space-between; gap: 12px; color: var(--text); font-size: 13px; }
+.visit-purpose-label strong { color: var(--muted); }
+.visit-purpose-track { height: 10px; overflow: hidden; border-radius: 999px; background: var(--surface-alt); }
+.visit-purpose-bar { display: block; height: 100%; min-width: 4px; border-radius: inherit; }
+.visit-purpose-bar.bar-green { background: #168454; }
+.visit-purpose-bar.bar-blue { background: #347fbd; }
+.visit-purpose-bar.bar-teal { background: #13989a; }
+:root[data-theme="dark"] .visit-purpose-bar.bar-green { background: #5bd58a; }
+:root[data-theme="dark"] .visit-purpose-bar.bar-blue { background: #79baf0; }
+:root[data-theme="dark"] .visit-purpose-bar.bar-teal { background: #66d2cd; }
+
+.inventory-status { display: inline-flex; align-items: center; padding: 3px 8px; border: 1px solid transparent; border-radius: 999px; font-size: 11px; font-weight: 750; line-height: 1.35; white-space: nowrap; }
+.status-normal { border-color: #b9e3c7; background: #e8f6ec; color: #176a3b; }
+.status-low { border-color: #f0d394; background: #fff5dc; color: #805800; }
+.status-near-expiry { border-color: #b8d8ef; background: #eaf5fc; color: #205f8c; }
+.status-expired { border-color: #f0c0bd; background: #fff0ef; color: #9b302a; }
+:root[data-theme="dark"] .status-normal { border-color: #367b50; background: #203d2d; color: #9ce3b1; }
+:root[data-theme="dark"] .status-low { border-color: #806225; background: #453719; color: #f2d284; }
+:root[data-theme="dark"] .status-near-expiry { border-color: #386a8e; background: #20384b; color: #9bd2f5; }
+:root[data-theme="dark"] .status-expired { border-color: #814642; background: #482b2a; color: #ffaaa3; }
+
+@media (max-width: 700px) {
+    .health-worker-dashboard > main { padding-top: 20px; }
+    .health-worker-welcome { align-items: flex-start; padding: 18px; gap: 13px; }
+    .health-center-logo, .health-center-mark { width: 48px; height: 48px; flex-basis: 48px; border-radius: 13px; }
+    .health-worker-dashboard .cards { grid-template-columns: 1fr; }
+    .settings-actions { align-items: stretch; flex-direction: column; }
+}
+
+.status-inactive { border-color: var(--border); background: var(--surface-alt); color: var(--muted); }

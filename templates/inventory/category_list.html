@@ -1,0 +1,53 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Medicine Categories | BarangayCare{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">INVENTORY SETUP</p>
+    <div class="page-heading">
+        <div>
+            <h1>Medicine Categories</h1>
+            <p>Group medicines for easier catalog management.</p>
+        </div>
+        <div>
+            <a href="{% url 'category_create' %}" class="button">+ Add Category</a>
+            <a href="{% url 'inventory_home' %}">Back to Inventory</a>
+        </div>
+    </div>
+
+    <section class="card">
+        {% if categories %}
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Medicines</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for category in categories %}
+                            <tr>
+                                <td>{{ category.name }}</td>
+                                <td>{{ category.description|default:'—' }}</td>
+                                <td>{{ category.medicines.count }}</td>
+                                <td>{% if category.is_active %}Active{% else %}Inactive{% endif %}</td>
+                                <td>
+                                    <a href="{% url 'category_update' category.pk %}">Edit</a>
+                                    {% if category.is_active %}
+                                        <a href="{% url 'category_deactivate' category.pk %}">Deactivate</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No medicine categories have been created.</p>
+        {% endif %}
+    </section>
+{% endblock %}

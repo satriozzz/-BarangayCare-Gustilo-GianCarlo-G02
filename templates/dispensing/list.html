@@ -1,0 +1,52 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Medicine Dispensing | BarangayCare{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">HEALTH CENTER RECORDS</p>
+    <div class="page-heading">
+        <div>
+            <h1>Medicine Dispensing</h1>
+            <p>Review completed medicine dispenses recorded against patient visits.</p>
+        </div>
+        <a href="{% url 'dispense_create' %}" class="button">+ Record Dispense</a>
+    </div>
+
+    <section class="card">
+        {% if dispenses %}
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date and Time</th>
+                            <th>Patient</th>
+                            <th>Visit Date</th>
+                            <th>Medicines</th>
+                            <th>Recorded By</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dispense in dispenses %}
+                            <tr>
+                                <td>{{ dispense.dispensed_at|date:'M d, Y h:i A' }}</td>
+                                <td>{{ dispense.visit.patient }}</td>
+                                <td>{{ dispense.visit.visit_date|date:'M d, Y' }}</td>
+                                <td>
+                                    {% for line in dispense.lines.all %}
+                                        {{ line.medicine.generic_name }} ({{ line.quantity_requested }} {{ line.medicine.dispensing_unit }}){% if not forloop.last %}<br>{% endif %}
+                                    {% endfor %}
+                                </td>
+                                <td>{{ dispense.recorded_by.get_full_name|default:dispense.recorded_by.username }}</td>
+                                <td><a href="{% url 'dispense_detail' dispense.pk %}">View details</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No medicine dispenses have been recorded yet.</p>
+            <a href="{% url 'dispense_create' %}" class="button">Record the first dispense</a>
+        {% endif %}
+    </section>
+{% endblock %}

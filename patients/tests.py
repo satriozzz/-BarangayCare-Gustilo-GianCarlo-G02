@@ -194,3 +194,126 @@ class PatientVisitTests(TestCase):
         self.assertFalse(
             PatientVisit.objects.filter(id=self.visit.id).exists()
         )
+
+
+class PatientDeactivationTests(TestCase):
+    def setUp(self):
+        self.admin = CustomUser.objects.create_user(
+            username='deactivation-admin@example.com',
+            email='deactivation-admin@example.com',
+            password='ValidPass123!',
+            role='ADMIN',
+        )
+        self.worker = CustomUser.objects.create_user(
+            username='deactivation-worker@example.com',
+            email='deactivation-worker@example.com',
+            password='ValidPass123!',
+            role='HEALTH_WORKER',
+        )
+        self.other_worker = CustomUser.objects.create_user(
+            username='deactivation-other@example.com',
+            email='deactivation-other@example.com',
+            password='ValidPass123!',
+            role='HEALTH_WORKER',
+        )
+        self.patient = Patient.objects.create(
+            first_name='Ana',
+            last_name='Reyes',
+            birth_date=date(1990, 2, 3),
+            sex='FEMALE',
+            address='Cebu City',
+            created_by=self.worker,
+        )
+        self.visit = PatientVisit.objects.create(
+            patient=self.patient,
+            visit_date=date.today(),
+            purpose='CONSULTATION',
+            created_by=self.worker,
+        )
+        self.other_patient = Patient.objects.create(
+            first_name='Ben',
+            last_name='Cruz',
+            birth_date=date(1988, 4, 5),
+            sex='MALE',
+            address='Cebu City',
+            created_by=self.other_worker,
+        )
+
+    def test_deactivation_preserves_patient_and_visit_history(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse('patient_delete', args=[self.patient.pk]))
+
+        self.patient.refresh_from_db()
+        self.assertRedirects(response, reverse('patient_list'))
+        self.assertFalse(self.patient.is_active)
+        self.assertTrue(PatientVisit.objects.filter(pk=self.visit.pk).exists())
+
+    def test_inactive_patient_is_hidden_until_filter_is_enabled(self):
+        self.patient.is_active = False
+        self.patient.save(update_fields=['is_active'])
+        self.client.force_login(self.admin)
+
+        active_response = self.client.get(reverse('patient_list'))
+        inactive_response = self.client.get(
+            reverse('patient_list'),
+            {'include_inactive': '1'},
+        )
+
+        self.assertNotIn(self.patient, active_response.context['patients'])
+        self.assertIn(self.patient, inactive_response.context['patients'])
+
+    def test_health_worker_can_reactivate_own_patient(self):
+        self.patient.is_active = False
+        self.patient.save(update_fields=['is_active'])
+        self.client.force_login(self.worker)
+
+        response = self.client.post(reverse('patient_reactivate', args=[self.patient.pk]))
+
+        self.patient.refresh_from_db()
+        self.assertRedirects(response, reverse('patient_detail', args=[self.patient.pk]))
+        self.assertTrue(self.patient.is_active)
+        self.assertTrue(PatientVisit.objects.filter(pk=self.visit.pk).exists())
+
+    def test_health_worker_cannot_deactivate_another_workers_patient(self):
+        self.client.force_login(self.worker)
+        response = self.client.post(
+            reverse('patient_delete', args=[self.other_patient.pk])
+        )
+        self.assertEqual(response.status_code, 404)
+        self.other_patient.refresh_from_db()
+        self.assertTrue(self.other_patient.is_active)
+
+    def test_inactive_patient_cannot_receive_a_new_visit(self):
+        self.patient.is_active = False
+        self.patient.save(update_fields=['is_active'])
+        self.client.force_login(self.worker)
+
+        response = self.client.post(reverse('visit_create'), {
+            'patient': self.patient.pk,
+            'visit_date': date.today(),
+            'purpose': 'FOLLOW_UP',
+            'notes': 'This visit must be rejected.',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(PatientVisit.objects.count(), 1)
+        self.assertTrue(response.context['form'].errors['patient'])
+
+    def test_existing_visit_for_inactive_patient_can_still_be_updated(self):
+        self.patient.is_active = False
+        self.patient.save(update_fields=['is_active'])
+        self.client.force_login(self.worker)
+
+        response = self.client.post(
+            reverse('visit_update', args=[self.visit.pk]),
+            {
+                'patient': self.patient.pk,
+                'visit_date': date.today(),
+                'purpose': 'FOLLOW_UP',
+                'notes': 'Historical visit updated.',
+            },
+        )
+
+        self.visit.refresh_from_db()
+        self.assertRedirects(response, reverse('visit_detail', args=[self.visit.pk]))
+        self.assertEqual(self.visit.notes, 'Historical visit updated.')

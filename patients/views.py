@@ -2,7 +2,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db import models
+from django.db import models, transaction
 from django.shortcuts import render, redirect, get_object_or_404
 
 from .models import Patient, PatientVisit
@@ -36,6 +36,9 @@ def get_accessible_visits(user):
 @login_required
 def patient_list(request):
     patients = get_accessible_patients(request.user)
+    include_inactive = request.GET.get('include_inactive') == '1'
+    if not include_inactive:
+        patients = patients.filter(is_active=True)
 
     search_query = request.GET.get('search', '').strip()
 
@@ -48,7 +51,8 @@ def patient_list(request):
 
     return render(request, 'patients/patient_list.html', {
         'patients': patients,
-        'search_query': search_query
+        'search_query': search_query,
+        'include_inactive': include_inactive,
     })
 
 
@@ -118,13 +122,31 @@ def patient_delete(request, pk):
     )
 
     if request.method == 'POST':
-        patient.delete()
-        messages.success(request, 'Patient record deleted successfully.')
+        if patient.is_active:
+            patient.is_active = False
+            patient.save(update_fields=['is_active', 'updated_at'])
+            messages.success(request, 'Patient record deactivated. Visit history was preserved.')
         return redirect('patient_list')
 
     return render(request, 'patients/patient_confirm_delete.html', {
         'patient': patient
     })
+
+
+@login_required
+def patient_reactivate(request, pk):
+    if request.method != 'POST':
+        raise PermissionDenied
+
+    patient = get_object_or_404(
+        get_accessible_patients(request.user),
+        pk=pk,
+    )
+    if not patient.is_active:
+        patient.is_active = True
+        patient.save(update_fields=['is_active', 'updated_at'])
+        messages.success(request, 'Patient record reactivated.')
+    return redirect('patient_detail', pk=patient.pk)
 
 
 # =========================
@@ -203,15 +225,26 @@ def visit_update(request, pk):
 
 @login_required
 def visit_delete(request, pk):
-    visit = get_object_or_404(
-        get_accessible_visits(request.user).select_related('patient'),
-        pk=pk
-    )
-
     if request.method == 'POST':
-        visit.delete()
+        with transaction.atomic():
+            visit = get_object_or_404(
+                get_accessible_visits(request.user).select_for_update().select_related('patient'),
+                pk=pk,
+            )
+            if visit.dispenses.exists():
+                messages.error(
+                    request,
+                    'This visit has dispensing records and cannot be deleted. Its history is preserved.',
+                )
+                return redirect('visit_detail', pk=visit.pk)
+            visit.delete()
         messages.success(request, 'Patient visit deleted successfully.')
         return redirect('visit_list')
+
+    visit = get_object_or_404(
+        get_accessible_visits(request.user).select_related('patient'),
+        pk=pk,
+    )
 
     return render(request, 'patients/visit_confirm_delete.html', {
         'visit': visit

@@ -11,28 +11,18 @@
     {% include 'includes/theme_assets.html' %}
 </head>
 <body class="admin-dashboard">
-    <header class="admin-topbar">
-        <a class="admin-brand" href="{% url 'admin_dashboard' %}" aria-label="BarangayCare dashboard">
-            <img src="{% static 'images/barangaycare-logo.png' %}" alt="BarangayCare" class="admin-brand-logo">
-        </a>
-
-        <nav class="admin-nav" aria-label="Main navigation">
-                {% include 'includes/user_identity.html' %}
-                {% include 'includes/theme_toggle.html' %}
-            <span class="admin-nav-label">Administrator</span>
-            <a class="admin-profile-link" href="{% url 'profile' %}">My Profile</a>
-            <form method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button class="admin-logout-button" type="submit">Log out</button>
-            </form>
-        </nav>
-    </header>
+    {% include 'includes/theme_header.html' %}
 
     <main class="admin-main">
         <section class="admin-welcome" aria-labelledby="welcome-title">
             <div class="admin-welcome-copy">
                 <p class="admin-eyebrow"><span class="admin-eyebrow-mark" aria-hidden="true"></span> ADMINISTRATOR WORKSPACE</p>
+                <div class="admin-center-identity">
+                    {% if health_center.logo %}<img class="admin-center-logo" src="{{ health_center.logo.url }}" alt="">{% endif %}
+                    <p class="admin-center-name">{{ health_center.name }}</p>
+                </div>
                 <h1 id="welcome-title">Welcome, {{ request.user.first_name|default:request.user.username }}!</h1>
+                <p class="admin-center-location">{{ health_center.full_location }}</p>
                 <p class="admin-welcome-description">Manage health center accounts, patient records, and patient visits from one place.</p>
             </div>
             
@@ -63,7 +53,10 @@
                     <p class="admin-section-kicker">YOUR WORKSPACE</p>
                     <h2 id="management-title">System management</h2>
                 </div>
-                <p class="admin-section-description">Choose an area to continue.</p>
+                <div class="admin-section-actions">
+                    <p class="admin-section-description">Choose an area to continue.</p>
+                    <a class="admin-settings-link" href="{% url 'health_center_settings' %}">Health Center Settings</a>
+                </div>
             </div>
 
             <div class="admin-cards">
@@ -100,12 +93,58 @@
                     </div>
                     <h3>Reports</h3>
                     <p>Review system reports and health center activity.</p>
-                    <span class="admin-coming-soon"><span aria-hidden="true"></span>Coming soon</span>
+                    <a class="admin-card-link" href="{% url 'report_home' %}">View reports <span aria-hidden="true">→</span></a>
+                </article>
+
+                <article class="admin-card admin-card-inventory">
+                    <div class="admin-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false"><path d="M7 3h10M9 3v4l-4 10a3 3 0 0 0 3 4h8a3 3 0 0 0 3-4L15 7V3M8 14h8" /></svg>
+                    </div>
+                    <h3>Medicine inventory</h3>
+                    <p>Manage the medicine catalog, receive stock batches, and monitor expiry dates.</p>
+                    <a class="admin-card-link" href="{% url 'inventory_home' %}">Manage inventory <span aria-hidden="true">→</span></a>
+                </article>
+
+                <article class="admin-card admin-card-dispensing">
+                    <div class="admin-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false"><path d="M8 4h8M9 4v3l-4 11a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3L15 7V4M8 14h8" /></svg>
+                    </div>
+                    <h3>Medicine dispensing</h3>
+                    <p>Record medicines dispensed during patient visits and allocate stock by expiry date.</p>
+                    <a class="admin-card-link" href="{% url 'dispense_list' %}">View dispensing records <span aria-hidden="true">→</span></a>
                 </article>
             </div>
         </section>
 
-        <footer class="admin-footer">BarangayCare <span aria-hidden="true">·</span> Health center management</footer>
+        <section class="admin-team" aria-labelledby="health-workers-title">
+            <div class="admin-team-heading">
+                <div>
+                    <p class="admin-section-kicker">YOUR TEAM</p>
+                    <h2 id="health-workers-title">Health Workers</h2>
+                </div>
+                <span class="admin-team-count">{{ health_workers|length }} active</span>
+            </div>
+            <div class="admin-team-list">
+                {% for worker in health_workers %}
+                    <article class="admin-team-member">
+                        {% if worker.profile_picture %}
+                            <img class="admin-team-avatar" src="{{ worker.profile_picture.url }}" alt="">
+                        {% else %}
+                            <img class="admin-team-avatar" src="{% static 'images/default-avatar.svg' %}" alt="">
+                        {% endif %}
+                        <div class="admin-team-member-copy">
+                            <strong>{{ worker.get_full_name|default:worker.email|default:worker.username }}</strong>
+                            <span>Health Worker</span>
+                        </div>
+                        <span class="admin-role-badge">Active</span>
+                    </article>
+                {% empty %}
+                    <p class="admin-team-empty">No active Health Worker accounts yet.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <footer class="admin-footer">{{ health_center.name }} <span aria-hidden="true">·</span> {{ health_center.full_location }} <span aria-hidden="true">·</span> Health center management</footer>
     </main>
 </body>
 </html>

@@ -1,0 +1,118 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Medicine Inventory | BarangayCare{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">HEALTH CENTER RECORDS</p>
+    <div class="page-heading">
+        <div>
+            <h1>Medicine Inventory</h1>
+            <p>Manage medicines and monitor stock by batch and expiry date.</p>
+        </div>
+        <div>
+            <a href="{% url 'medicine_create' %}" class="button">+ Add Medicine</a>
+            <a href="{% url 'dispense_create' %}" class="button">Record Dispense</a>
+            <a href="{% url 'dispense_list' %}">Dispensing History</a>
+            <a href="{% url 'category_list' %}">Manage Categories</a>
+        </div>
+    </div>
+
+    <section class="cards" aria-label="Inventory summary">
+        <article class="card">
+            <p class="eyebrow">ACTIVE MEDICINES</p>
+            <h2>{{ total_medicines }}</h2>
+            <p>Medicines currently in the catalog.</p>
+        </article>
+        <article class="card">
+            <p class="eyebrow">LOW STOCK</p>
+            <h2>{{ low_stock_count }}</h2>
+            <p>At or below each medicine's configured threshold.</p>
+        </article>
+        <article class="card">
+            <p class="eyebrow">NEAR EXPIRY</p>
+            <h2>{{ near_expiry_count }}</h2>
+            <p>Non-empty batches expiring within 30 days.</p>
+        </article>
+        <article class="card">
+            <p class="eyebrow">EXPIRED STOCK</p>
+            <h2>{{ expired_batch_count }}</h2>
+            <p>Non-empty batches past their expiry date.</p>
+        </article>
+    </section>
+
+    <form method="get" action="{% url 'inventory_home' %}" class="search-form">
+        <input
+            type="search"
+            name="search"
+            value="{{ search_query }}"
+            placeholder="Search medicine, code, or category"
+            aria-label="Search medicine inventory"
+        >
+        <select name="status" aria-label="Filter inventory status">
+            <option value="">All stock statuses</option>
+            <option value="low_stock" {% if status_filter == 'low_stock' %}selected{% endif %}>Low stock</option>
+            <option value="near_expiry" {% if status_filter == 'near_expiry' %}selected{% endif %}>Near expiry</option>
+            <option value="expired" {% if status_filter == 'expired' %}selected{% endif %}>Expired</option>
+        </select>
+        <label class="inventory-checkbox">
+            <input type="checkbox" name="include_inactive" value="1" {% if include_inactive %}checked{% endif %}>
+            Include inactive medicines
+        </label>
+        <button type="submit">Apply</button>
+        {% if search_query or status_filter or include_inactive %}
+            <a href="{% url 'inventory_home' %}">Clear filters</a>
+        {% endif %}
+    </form>
+
+    <section class="card">
+        <h2>Medicine Catalog</h2>
+        {% if medicines %}
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Code</th>
+                            <th>Category</th>
+                            <th>Available Stock</th>
+                            <th>Low-Stock Threshold</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for medicine in medicines %}
+                            <tr>
+                                <td>
+                                    <strong>{{ medicine.generic_name }}</strong>
+                                    {% if medicine.brand_name %}<br><span>{{ medicine.brand_name }}</span>{% endif %}
+                                    <br><span>{{ medicine.strength }} · {{ medicine.form }}</span>
+                                </td>
+                                <td>{{ medicine.code }}</td>
+                                <td>{{ medicine.category.name }}</td>
+                                <td>{{ medicine.available_stock }} {{ medicine.dispensing_unit }}</td>
+                                <td>{{ medicine.low_stock_threshold }} {{ medicine.dispensing_unit }}</td>
+                                <td>
+                                    {% if not medicine.is_active %}
+                                        <span class="inventory-status status-inactive">Inactive</span>
+                                    {% else %}
+                                        {% if medicine.available_stock <= medicine.low_stock_threshold %}<span class="inventory-status status-low">Low stock</span>{% else %}<span class="inventory-status status-normal">In stock</span>{% endif %}
+                                        {% if medicine.pk in near_expiry_medicine_ids %}<span class="inventory-status status-near-expiry">Near expiry</span>{% endif %}
+                                        {% if medicine.pk in expired_medicine_ids %}<span class="inventory-status status-expired">Expired</span>{% endif %}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'medicine_detail' medicine.pk %}">View</a>
+                                    <a href="{% url 'medicine_update' medicine.pk %}">Edit</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No medicines match these filters.</p>
+            <p>Add a medicine to begin recording stock batches.</p>
+        {% endif %}
+    </section>
+{% endblock %}

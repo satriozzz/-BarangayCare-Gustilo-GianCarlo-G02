@@ -7,8 +7,7 @@
     <nav aria-label="Main navigation">
         {% if request.user.is_authenticated %}
             {% if request.user.role == 'ADMIN' %}<a href="{% url 'admin_dashboard' %}">Dashboard</a>{% elif request.user.role == 'HEALTH_WORKER' %}<a href="{% url 'health_worker_dashboard' %}">Dashboard</a>{% endif %}
-            {% include 'includes/user_identity.html' %}
-            <a href="{% url 'profile' %}">My Profile</a>
+            <a class="user-profile-link" href="{% url 'profile' %}" aria-label="My Profile">{% include 'includes/user_identity.html' %}</a>
         {% else %}
             <a href="{% url 'login' %}">Log in</a>
         {% endif %}

@@ -7,6 +7,7 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('dashboard/', include('dashboard.urls')),
     path('patients/', include('patients.urls')),
+    path('inventory/', include('inventory.urls')),
 ]
 
 handler404 = 'BarangayCare.views.custom_404'
