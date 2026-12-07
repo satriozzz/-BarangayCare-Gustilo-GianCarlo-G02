@@ -3,13 +3,14 @@
 {% block title %}Dispense {{ dispense.pk }} | BarangayCare{% endblock %}
 
 {% block content %}
+    {% url 'dispense_list' as back_url %}
+    {% include 'includes/back_button.html' with back_url=back_url %}
     <p class="eyebrow">DISPENSING RECORD</p>
     <div class="page-heading">
         <div>
             <h1>Dispense #{{ dispense.pk }}</h1>
             <p>{{ dispense.dispensed_at|date:'F d, Y h:i A' }}</p>
         </div>
-        <a href="{% url 'dispense_list' %}">Back to Dispensing</a>
     </div>
 
     <section class="card">

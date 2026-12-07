@@ -3,6 +3,12 @@
 {% block title %}Medicine Dispensing | BarangayCare{% endblock %}
 
 {% block content %}
+    {% if user.role == 'ADMIN' %}
+        {% url 'admin_dashboard' as back_url %}
+    {% else %}
+        {% url 'health_worker_dashboard' as back_url %}
+    {% endif %}
+    {% include 'includes/back_button.html' with back_url=back_url %}
     <p class="eyebrow">HEALTH CENTER RECORDS</p>
     <div class="page-heading">
         <div>

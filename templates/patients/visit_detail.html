@@ -13,6 +13,8 @@
     {% include 'includes/theme_header.html' %}
 
     <main class="page-shell">
+    {% url 'visit_list' as back_url %}
+    {% include 'includes/back_button.html' with back_url=back_url %}
     {% if messages %}
         {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
     {% endif %}
@@ -45,8 +47,6 @@
     {% else %}
         <a href="{% url 'visit_delete' visit.pk %}">Delete Visit</a>
     {% endif %}
-    |
-    <a href="{% url 'visit_list' %}">Back to Visits</a>
     </section>
     </main>
 

@@ -30,6 +30,8 @@
         </div>
 
         <section class="login-card">
+            {% url 'home' as back_url %}
+            {% include 'includes/back_button.html' with back_url=back_url %}
 
             <div class="login-heading">
                 <h2>Welcome Back!</h2>

@@ -19,6 +19,8 @@
     {% include 'includes/theme_header.html' %}
 
     <main class="profile-container">
+        {% url 'profile' as back_url %}
+        {% include 'includes/back_button.html' with back_url=back_url %}
 
         <section class="profile-card edit-profile-card">
 

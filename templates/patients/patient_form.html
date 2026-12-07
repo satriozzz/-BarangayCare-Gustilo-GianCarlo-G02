@@ -12,6 +12,8 @@
         {% include 'includes/theme_header.html' %}
 
     <main>
+        {% url 'patient_list' as back_url %}
+        {% include 'includes/back_button.html' with back_url=back_url back_query=request.GET.urlencode %}
         <p class="eyebrow">PATIENT MANAGEMENT</p>
         <h1>{{ title }}</h1>
         <p>Enter the patient's information below.</p>
@@ -33,7 +35,7 @@
                 {% endfor %}
 
                 <button type="submit">Save Patient</button>
-                <a href="{% url 'patient_list' %}">Cancel</a>
+                <a href="{% url 'patient_list' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">Cancel</a>
             </form>
         </section>
     </main>

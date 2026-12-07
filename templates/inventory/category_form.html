@@ -3,6 +3,12 @@
 {% block title %}{{ title }} | Medicine Inventory{% endblock %}
 
 {% block content %}
+    {% if return_to_medicine %}
+        {% url 'medicine_create' as back_url %}
+    {% else %}
+        {% url 'category_list' as back_url %}
+    {% endif %}
+    {% include 'includes/back_button.html' with back_url=back_url %}
     <p class="eyebrow">INVENTORY SETUP</p>
     <h1>{{ title }}</h1>
     <section class="card">
@@ -18,7 +24,7 @@
                 </p>
             {% endfor %}
             <button type="submit">Save Category</button>
-            <a href="{% url 'category_list' %}">Cancel</a>
+            <a href="{{ back_url }}">Cancel</a>
         </form>
     </section>
 {% endblock %}

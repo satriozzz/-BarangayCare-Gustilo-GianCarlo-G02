@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BarangayCare helps barangay health centers manage patient visits and medicine inventory in one place.">
+    <title>BarangayCare | Community Health Center Management</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+    {% include 'includes/theme_assets.html' %}
+</head>
+<body class="landing-page">
+    <a class="landing-skip-link" href="#main-content">Skip to content</a>
+
+    <header class="landing-header">
+        <a class="landing-brand" href="{% url 'home' %}" aria-label="BarangayCare home">
+            <img src="{% static 'images/barangaycare-logo.png' %}" alt="BarangayCare">
+        </a>
+        <nav class="landing-nav" aria-label="Main navigation">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="#about">About</a>
+            <a href="#features">Features</a>
+            <a href="#contact">Contact</a>
+            {% include 'includes/theme_toggle.html' %}
+            <a class="landing-nav-login" href="{% url 'login' %}">Log in</a>
+        </nav>
+    </header>
+
+    <main id="main-content" class="landing-main">
+        <section class="landing-hero" aria-labelledby="hero-title">
+            <div class="landing-hero-copy">
+                <p class="landing-eyebrow"><span aria-hidden="true"></span> HEALTH CENTER MANAGEMENT</p>
+                <h1 id="hero-title">Better Healthcare Management, Closer to Home.</h1>
+                <p class="landing-lead">BarangayCare brings patient visits, medicine inventory, and health center records together in one organized system.</p>
+                <div class="landing-hero-actions">
+                    <a class="landing-button landing-button-primary" href="{% url 'login' %}">Login to BarangayCare <span aria-hidden="true">→</span></a>
+                    <a class="landing-button landing-button-secondary" href="#features">Explore features</a>
+                </div>
+                <p class="landing-hero-note">For authorized barangay health center staff</p>
+            </div>
+
+            <div class="landing-hero-art" aria-hidden="true">
+                <div class="landing-art-orbit landing-art-orbit-outer"></div>
+                <div class="landing-art-orbit landing-art-orbit-inner"></div>
+                <div class="landing-art-card">
+                    <span class="landing-art-cross">+</span>
+                    <span class="landing-art-label">Community care</span>
+                    <span class="landing-art-rule"></span>
+                    <span class="landing-art-caption">Connected records. Clearer workflows.</span>
+                </div>
+                <span class="landing-art-dot landing-art-dot-one"></span>
+                <span class="landing-art-dot landing-art-dot-two"></span>
+            </div>
+        </section>
+
+        <section id="about" class="landing-section landing-about" aria-labelledby="about-title">
+            <div class="landing-section-heading">
+                <p class="landing-eyebrow">ABOUT BARANGAYCARE</p>
+                <h2 id="about-title">A clearer view of everyday health center work.</h2>
+            </div>
+            <p>BarangayCare is a web-based patient visit and medicine inventory system for a barangay health center. It helps authorized staff keep patient records and visit histories organized, track medicine stock by batch and expiry date, record dispensing, and review operational reports.</p>
+        </section>
+
+        <section id="features" class="landing-section landing-features" aria-labelledby="features-title">
+            <div class="landing-section-heading">
+                <p class="landing-eyebrow">BUILT FOR COMMUNITY CARE</p>
+                <h2 id="features-title">The tools your health center needs.</h2>
+                <p>One place for essential records and inventory workflows.</p>
+            </div>
+            <div class="landing-feature-grid">
+                <article class="landing-feature-card">
+                    <span class="landing-feature-icon" aria-hidden="true">01</span>
+                    <h3>Patient Records Management</h3>
+                    <p>Register, find, and maintain patient records with visit history in view.</p>
+                </article>
+                <article class="landing-feature-card">
+                    <span class="landing-feature-icon" aria-hidden="true">02</span>
+                    <h3>Patient Visit Management</h3>
+                    <p>Record visit dates, purposes, and the staff member who attended.</p>
+                </article>
+                <article class="landing-feature-card">
+                    <span class="landing-feature-icon" aria-hidden="true">03</span>
+                    <h3>Medicine Inventory Management</h3>
+                    <p>Track medicine stock batches, current quantities, and expiration dates.</p>
+                </article>
+                <article class="landing-feature-card">
+                    <span class="landing-feature-icon" aria-hidden="true">04</span>
+                    <h3>Medicine Dispensing</h3>
+                    <p>Connect dispensed medicine to a patient visit and update stock records.</p>
+                </article>
+                <article class="landing-feature-card">
+                    <span class="landing-feature-icon" aria-hidden="true">05</span>
+                    <h3>Reports and Monitoring</h3>
+                    <p>Review visit activity, dispensing summaries, low stock, and expiry conditions.</p>
+                </article>
+                <article class="landing-feature-card">
+                    <span class="landing-feature-icon" aria-hidden="true">06</span>
+                    <h3>Health Center Staff Management</h3>
+                    <p>Give administrators tools to create and manage Health Worker accounts.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="contact" class="landing-contact" aria-labelledby="contact-title">
+            <div>
+                <p class="landing-eyebrow">HERE FOR YOUR COMMUNITY</p>
+                <h2 id="contact-title">Care starts close to home.</h2>
+                <p>For patient services, please contact your local Barangay Health Center directly.</p>
+                {% if health_center %}
+                    <p class="landing-center-details"><strong>{{ health_center.name }}</strong><br>{{ health_center.full_location }}</p>
+                {% endif %}
+            </div>
+            <a class="landing-button landing-button-primary" href="{% url 'login' %}">Login to BarangayCare <span aria-hidden="true">→</span></a>
+        </section>
+    </main>
+
+    <footer class="landing-footer">
+        <a class="landing-footer-brand" href="{% url 'home' %}">
+            <img src="{% static 'images/barangaycare-logo.png' %}" alt="BarangayCare">
+        </a>
+        <div class="landing-footer-copy">
+            {% if health_center %}<strong>{{ health_center.name }}</strong><span>{{ health_center.full_location }}</span>{% endif %}
+            <span>Supporting better community healthcare.</span>
+        </div>
+        <a href="{% url 'login' %}">Staff login</a>
+    </footer>
+</body>
+</html>

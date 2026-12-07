@@ -61,6 +61,34 @@ class InventoryFeatureTests(TestCase):
             f'{reverse("login")}?next={reverse("inventory_home")}',
         )
 
+    def test_back_buttons_use_named_parent_routes_across_inventory_and_dispensing(self):
+        self.client.force_login(self.worker)
+
+        inventory = self.client.get(reverse('inventory_home') + '?search=Paracetamol')
+        self.assertContains(inventory, f'href="{reverse("health_worker_dashboard")}"')
+        self.assertContains(
+            inventory,
+            f'href="{reverse("medicine_detail", args=[self.medicine.pk])}?search=Paracetamol"',
+        )
+
+        medicine_form = self.client.get(reverse('medicine_create'))
+        self.assertContains(medicine_form, f'href="{reverse("inventory_home")}"')
+
+        category_form = self.client.get(reverse('category_create') + '?return_to=medicine_create')
+        self.assertContains(category_form, f'href="{reverse("medicine_create")}"')
+
+        medicine_detail = self.client.get(reverse('medicine_detail', args=[self.medicine.pk]))
+        self.assertContains(medicine_detail, f'href="{reverse("inventory_home")}"')
+
+        batch_form = self.client.get(reverse('stock_batch_create', args=[self.medicine.pk]))
+        self.assertContains(batch_form, f'href="{reverse("medicine_detail", args=[self.medicine.pk])}"')
+
+        dispense_form = self.client.get(reverse('dispense_create'))
+        self.assertContains(dispense_form, f'href="{reverse("dispense_list")}"')
+
+        dispense_list = self.client.get(reverse('dispense_list'))
+        self.assertContains(dispense_list, f'href="{reverse("health_worker_dashboard")}"')
+
     def test_admin_and_health_worker_can_view_inventory(self):
         for user in (self.admin, self.worker):
             with self.subTest(role=user.role):

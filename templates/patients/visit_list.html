@@ -14,6 +14,12 @@
         {% include 'includes/theme_header.html' %}
 
     <main>
+        {% if user.role == 'ADMIN' %}
+            {% url 'admin_dashboard' as back_url %}
+        {% else %}
+            {% url 'health_worker_dashboard' as back_url %}
+        {% endif %}
+        {% include 'includes/back_button.html' with back_url=back_url %}
         <p class="eyebrow">HEALTH CENTER RECORDS</p>
         <h1>Patient Visits</h1>
         <p>View and manage recorded patient visits.</p>
@@ -71,14 +77,6 @@
                 <h2>No visits yet</h2>
                 <p>No patient visits have been recorded yet.</p>
             </article>
-        {% endif %}
-
-        <br>
-
-        {% if user.role == 'ADMIN' %}
-            <a href="{% url 'admin_dashboard' %}">← Back to Dashboard</a>
-        {% else %}
-            <a href="{% url 'health_worker_dashboard' %}">← Back to Dashboard</a>
         {% endif %}
 
     </main>
