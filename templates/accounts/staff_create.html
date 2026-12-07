@@ -11,18 +11,7 @@
     <script src="{% static 'js/profile-picture-preview.js' %}" defer></script>
 </head>
 <body>
-    <header class="topbar">
-        <div>
-            <strong>BarangayCare</strong>
-            <span>Staff Management</span>
-        </div>
-        <nav>
-                {% include 'includes/user_identity.html' %}
-                {% include 'includes/theme_toggle.html' %}
-            <a href="{% url 'admin_dashboard' %}">Dashboard</a>
-            <a href="{% url 'profile' %}">My Profile</a>
-        </nav>
-    </header>
+        {% include 'includes/theme_header.html' %}
 
     <main>
         <p class="eyebrow">ADMINISTRATION</p>

@@ -4,14 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MotoServe | Register</title>
+    <title>BarangayCare | Register</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     {% include 'includes/theme_assets.html' %}
 </head>
 <body>
     {% include 'includes/theme_header.html' %}
-    <h1>Create Your MotoServe Account</h1>
-    <p>Register to access MotoServe.</p>
+    <main class="page-shell">
+    <p class="eyebrow">ACCOUNT ACCESS</p>
+    <section class="card">
+    <h1>Create Your BarangayCare Account</h1>
+    <p>Register to access BarangayCare.</p>
 
     {% if messages %}
         {% for message in messages %}
@@ -24,5 +27,7 @@
         {{ form.as_p }}
         <button type="submit">Register</button>
     </form>
+    </section>
+    </main>
 </body>
 </html>

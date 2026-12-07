@@ -10,21 +10,15 @@
     {% include 'includes/theme_assets.html' %}
 </head>
 <body>
-    <header class="topbar">
-        <div>
-            <strong>BarangayCare</strong>
-            <span>Health Center Management System</span>
-        </div>
-            <nav aria-label="Theme selection">
-            {% include 'includes/theme_toggle.html' %}
-        </nav>
-    </header>
+        {% include 'includes/theme_header.html' %}
 
-    <main>
+    <main class="page-shell">
+        <section class="card error-card">
         <p class="eyebrow">ERROR 404</p>
         <h1>Page not found</h1>
         <p>Sorry, the page you are looking for does not exist or may have been moved.</p>
         <a href="{% url 'login' %}" class="status">Return to Login</a>
+        </section>
     </main>
 </body>
 </html>

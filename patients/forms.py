@@ -1,6 +1,7 @@
 from datetime import date
 
 from django import forms
+from django.db.models import Q
 
 from .models import Patient, PatientVisit
 
@@ -48,9 +49,20 @@ class PatientVisitForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
 
         if user and user.role == 'ADMIN':
-            self.fields['patient'].queryset = Patient.objects.all()
+            patients = Patient.objects.filter(is_active=True)
+            if self.instance.pk and self.instance.patient_id:
+                patients = Patient.objects.filter(
+                    Q(is_active=True) | Q(pk=self.instance.patient_id)
+                )
+            self.fields['patient'].queryset = patients
         elif user and user.role == 'HEALTH_WORKER':
-            self.fields['patient'].queryset = Patient.objects.filter(created_by=user)
+            patients = Patient.objects.filter(created_by=user, is_active=True)
+            if self.instance.pk and self.instance.patient_id:
+                patients = Patient.objects.filter(
+                    Q(created_by=user, is_active=True)
+                    | Q(pk=self.instance.patient_id, created_by=user)
+                )
+            self.fields['patient'].queryset = patients
         else:
             self.fields['patient'].queryset = Patient.objects.none()
 

@@ -1,146 +1,103 @@
 # BarangayCare
-**A Patient Visit Management System for a Barangay Health Center**
 
-## PROJECT DESCRIPTION
+**A Patient Visit and Medicine Inventory System for a Barangay Health Center**
 
-BarangayCare is a web-based system developed using Django and PostgreSQL to help manage patient records and patient visits in a barangay health center. It provides authorized health center personnel with a centralized platform for managing patient information and recording patient visits.
+BarangayCare is a Django web application for authorized staff at a single barangay health center. It centralizes patient and visit records, medicine inventory by batch, medicine dispensing, and operational reports in a PostgreSQL database.
 
-## CURRENT FEATURES
+## Users
 
-- Admin and Health Worker login and logout
-- Role-based access for Admin and Health Workers
-- User profile viewing and editing
-- Staff account creation by Admin
-- Patient registration and record management
-- Patient search
-- Patient visit recording and management
-- Visit date validation
-- Role-based access to patient and visit records
-- Protection against unauthorized record access
+- **Admin:** manages Health Worker accounts, patient and visit records, medicine categories and medicines, stock batches, dispensing records, and reports.
+- **Health Worker:** manages records allowed by their role, records visits and dispensing, monitors shared medicine inventory, and views reports scoped to their accessible patient visits and dispensing activity.
+- **Patients:** indirect beneficiaries. The system does not provide patient logins or online registration.
 
-## TECHNOLOGIES USED
+## Features
 
-- Python
-- Django
-- PostgreSQL
-- Supabase
-- HTML
-- CSS
-- Git and GitHub
+- Admin and Health Worker authentication with role-based access.
+- Staff account creation, profile editing, and private Supabase profile picture storage using signed URLs.
+- Patient registration, search, edit, soft deactivation/reactivation, and visit history.
+- Patient visits with role-based record access.
+- Medicine categories and medicine catalog, with active/deactivated status.
+- Stock batches with batch number, quantity, received date, expiration date, and available balance.
+- Medicine dispensing tied to a patient visit. Stock is allocated by earliest expiration date first (FEFO) and decremented in a database transaction.
+- Reports for monthly visits and purposes, dispensing, unexpired stock, low stock, near-expiry batches, and expired batches.
+- Responsive green healthcare interface with Light/Dark theme selection remembered in the browser.
 
-## INSTALLATION AND SETUP
+## Technology
 
-### 1. Clone the repository
+- Python and Django
+- PostgreSQL (Supabase PostgreSQL supported)
+- Supabase Storage through its private S3-compatible API for profile pictures
+- HTML, CSS, JavaScript
 
-```cmd
-git clone https://github.com/satriozzz/-BarangayCare-Gustilo-GianCarlo-G02.git
-```
+## Local setup (Windows)
 
-### 2. Navigate to the project folder
+1. Create and activate a virtual environment:
 
-```cmd
-cd -BarangayCare-Gustilo-GianCarlo-G02
-```
+   ```cmd
+   py -m venv venv
+   venv\Scripts\activate
+   ```
 
-### 3. Create a virtual environment
+2. Install dependencies:
 
-```cmd
-py -m venv venv
-```
+   ```cmd
+   py -m pip install -r requirements.txt
+   ```
 
-### 4. Activate the virtual environment
+3. Create a local environment file and provide your own values:
 
-```cmd
-venv\Scripts\activate
-```
+   ```cmd
+   copy .env.example .env
+   ```
 
-### 5. Install dependencies
+   Set `SECRET_KEY`, `DATABASE_URL`, and the five Supabase Storage values in `.env`. Keep `.env` private and out of version control. The Supabase bucket must remain private; Django uses server-side credentials to upload, delete, and generate expiring signed download URLs.
 
-```cmd
-py -m pip install -r requirements.txt
-```
+4. Apply database migrations and start the development server:
 
-### 6. Configure environment variables
+   ```cmd
+   py manage.py migrate
+   py manage.py runserver
+   ```
 
-Copy `.env.example` and rename the copy to `.env`.
+5. Visit `http://127.0.0.1:8000/`.
 
-```cmd
-copy .env.example .env
-```
+The project requires PostgreSQL; SQLite is not supported by the current settings.
 
-Open `.env` and configure the following variables using your own values:
+## Production deployment preparation
 
-```env
-SECRET_KEY=your-secret-key
-DEBUG=True
-ALLOWED_HOSTS=localhost,127.0.0.1
-DATABASE_URL=your-supabase-postgresql-connection-string
-```
+Hosting provider configuration differs, so configure the following as protected environment variables in the chosen host. Never copy real secrets into this README, source files, templates, or browser JavaScript.
 
-**Important:** BarangayCare requires a PostgreSQL database. SQLite is not supported.
+- `SECRET_KEY`: a unique, strong production key.
+- `DEBUG=False`.
+- `ALLOWED_HOSTS`: comma-separated production hostnames, without schemes (for example, `care.example.org`).
+- `CSRF_TRUSTED_ORIGINS`: comma-separated full origins including `https://` (for example, `https://care.example.org`).
+- `DATABASE_URL`: production PostgreSQL connection URL with TLS support.
+- `SUPABASE_STORAGE_BUCKET`, `SUPABASE_S3_ENDPOINT_URL`, `SUPABASE_S3_REGION`, `SUPABASE_S3_ACCESS_KEY_ID`, `SUPABASE_S3_SECRET_ACCESS_KEY`: server-side access to the existing private `profile-pictures` bucket.
+- `SECURE_SSL_REDIRECT=True`, `SESSION_COOKIE_SECURE=True`, and `CSRF_COOKIE_SECURE=True` when HTTPS is enabled. These default to enabled when `DEBUG=False`.
+- `SECURE_PROXY_SSL_HEADER_ENABLED=True` only if the host's trusted reverse proxy sets `X-Forwarded-Proto` and prevents clients from spoofing it. Otherwise leave it `False`.
+- Keep `SECURE_HSTS_SECONDS=0` until HTTPS is verified on every production route. Increase it only after deployment checks; enable subdomains or preload only if every affected domain is HTTPS-ready.
 
-### 7. Apply database migrations
+For a first deployment, configure environment variables and HTTPS at the host, then run these commands in the release environment:
 
 ```cmd
-py manage.py migrate
+py manage.py check --deploy
+py manage.py migrate --noinput
+py manage.py collectstatic --noinput
 ```
 
-### 8. Start the development server
+Serve the collected files from `STATIC_ROOT` (`staticfiles`) using the hosting platform or a configured static file server. Configure persistent PostgreSQL and private Supabase Storage before accepting real records. Confirm backups, allowed hosts, CSRF origins, HTTPS redirects, static files, and signed profile image URLs on the selected host. This repository has not been deployed to a hosting provider.
+
+## Tests and checks
+
+Run the automated suite and Django checks with:
 
 ```cmd
-py manage.py runserver
-```
-
-### 9. Open the application
-
-Visit:
-
-http://127.0.0.1:8000/
-
-## RUNNING TESTS
-
-To run the project's automated tests:
-
-```cmd
-py manage.py test
-```
-
-If the Supabase test database cleanup issue occurs, the following command can be used to preserve the test database:
-
-```cmd
+py manage.py check
 py manage.py test --keepdb
 ```
 
-## PROJECT DOCUMENTATION
+For the production security checklist, set deployment environment values in the host and run `py manage.py check --deploy` before release.
 
-PD2 and PD3 completion reports are located in the `docs/` directory.
+## Documentation
 
-## PROJECT REPOSITORY
-
-https://github.com/satriozzz/-BarangayCare-Gustilo-GianCarlo-G02
-
-## DEVELOPER
-
-Gian Carlo Gustilo  
-BS Information Technology  
-Cebu Institute of Technology–University
-## Profile Picture Storage
-
-Profile pictures use a private Supabase Storage bucket through its S3-compatible API. Django generates signed URLs for displaying images; those URLs expire after one hour.
-
-1. In Supabase, create a private Storage bucket named `profile-pictures`.
-2. In the Storage S3 configuration, enable the S3 protocol and generate a server-side access key and secret key. Copy the endpoint and region shown there.
-3. Add the following variables to `.env` for local development and to your deployment environment for production. Use the values from your Supabase project's S3 configuration; do not commit real credentials.
-
-   ```env
-   SUPABASE_STORAGE_BUCKET=profile-pictures
-   SUPABASE_S3_ENDPOINT_URL=https://your-project-ref.storage.supabase.co/storage/v1/s3
-   SUPABASE_S3_REGION=your-project-region
-   SUPABASE_S3_ACCESS_KEY_ID=your-server-side-access-key
-   SUPABASE_S3_SECRET_ACCESS_KEY=your-server-side-secret-key
-   ```
-
-4. Install the updated requirements with `py -m pip install -r requirements.txt`.
-5. Apply the profile picture database migration with `py manage.py migrate`.
-
-Keep the bucket private. The S3 credentials are used only by the Django server and must never be placed in browser code.
+Project design and completion documents are maintained separately from application source files.

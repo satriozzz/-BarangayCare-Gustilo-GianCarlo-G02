@@ -12,6 +12,9 @@
 <body>
     {% include 'includes/theme_header.html' %}
 
+    <main class="page-shell">
+    <p class="eyebrow">HEALTH CENTER RECORDS</p>
+    <section class="card">
     <h1>{{ title }}</h1>
 
     <form method="POST">
@@ -36,6 +39,8 @@
         <button type="submit">Save Visit</button>
         <a href="{% url 'visit_list' %}">Cancel</a>
     </form>
+    </section>
+    </main>
 
 </body>
 </html>

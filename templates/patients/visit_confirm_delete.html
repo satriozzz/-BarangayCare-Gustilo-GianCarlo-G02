@@ -12,6 +12,9 @@
 <body>
     {% include 'includes/theme_header.html' %}
 
+    <main class="page-shell">
+    <p class="eyebrow">HEALTH CENTER RECORDS</p>
+    <section class="card">
     <h1>Delete Patient Visit</h1>
 
     <p>
@@ -25,6 +28,8 @@
         <button type="submit">Yes, Delete Visit</button>
         <a href="{% url 'visit_detail' visit.pk %}">Cancel</a>
     </form>
+    </section>
+    </main>
 
 </body>
 </html>

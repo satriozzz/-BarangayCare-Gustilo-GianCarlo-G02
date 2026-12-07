@@ -1,0 +1,72 @@
+{% extends 'inventory/base.html' %}
+{% load static %}
+
+{% block title %}Record Medicine Dispense | BarangayCare{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">HEALTH CENTER RECORDS</p>
+    <h1>Record Medicine Dispense</h1>
+    <p>Choose a patient visit and the medicines given. Stock will be allocated from the earliest-expiring batches first.</p>
+
+    <section class="card">
+        {% if stock_error %}
+            <p class="message" role="alert">{{ stock_error }}</p>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            {{ transaction_form.non_field_errors }}
+            {% for field in transaction_form %}
+                <p>
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </p>
+            {% endfor %}
+
+            <h2>Medicine Lines</h2>
+            <p>Each medicine may appear once. Use one line per medicine; a line may be filled from several batches.</p>
+            {{ line_formset.management_form }}
+            {{ line_formset.non_form_errors }}
+
+            <div data-dispense-line-list>
+                {% for line_form in line_formset %}
+                    <div class="card dispense-line" data-dispense-line>
+                        <h3>Medicine</h3>
+                        {% for field in line_form %}
+                            <p>
+                                {{ field.label_tag }}
+                                {{ field }}
+                                {{ field.errors }}
+                            </p>
+                        {% endfor %}
+                        <button type="button" class="secondary-button" data-remove-dispense-line>Remove line</button>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <template data-empty-dispense-form>
+                <div class="card dispense-line" data-dispense-line>
+                    <h3>Medicine</h3>
+                    {% for field in line_formset.empty_form %}
+                        <p>
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {{ field.errors }}
+                        </p>
+                    {% endfor %}
+                    <button type="button" class="secondary-button" data-remove-dispense-line>Remove line</button>
+                </div>
+            </template>
+
+            <p>
+                <button type="button" class="secondary-button" data-add-dispense-line>Add another medicine</button>
+            </p>
+            <button type="submit">Save Dispense</button>
+            <a href="{% url 'dispense_list' %}">Cancel</a>
+        </form>
+    </section>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/dispensing-form.js' %}" defer></script>
+{% endblock %}

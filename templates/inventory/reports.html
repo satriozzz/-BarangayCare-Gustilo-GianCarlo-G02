@@ -1,0 +1,198 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Reports | BarangayCare{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">HEALTH CENTER REPORTS</p>
+    <div class="page-heading">
+        <div>
+            <h1>Reports</h1>
+            <p>Visit and dispensing summaries for {{ month_label }}, plus current inventory conditions.</p>
+        </div>
+    </div>
+
+    <form method="get" action="{% url 'report_home' %}" class="search-form">
+        <label for="report-month">Report month</label>
+        <input id="report-month" type="month" name="month" value="{{ month_value }}" required>
+        <button type="submit">Update Reports</button>
+    </form>
+    {% if month_error %}<p class="message" role="alert">{{ month_error }} Showing the current month.</p>{% endif %}
+
+    <section class="cards" aria-label="Monthly report summary">
+        <article class="card">
+            <p class="eyebrow">VISITS IN {{ month_label|upper }}</p>
+            <h2>{{ visit_count }}</h2>
+            <p>Visits matching the selected month and your record access.</p>
+        </article>
+        <article class="card">
+            <p class="eyebrow">DISPENSE TRANSACTIONS</p>
+            <h2>{{ dispense_transaction_count }}</h2>
+            <p>Dispense events recorded in {{ month_label }}.</p>
+        </article>
+        <article class="card">
+            <p class="eyebrow">ACTIVE MEDICINES</p>
+            <h2>{{ inventory.count }}</h2>
+            <p>Catalog items currently available for stock management.</p>
+        </article>
+    </section>
+
+    <section class="card">
+        <h2>Visits by Purpose · {{ month_label }}</h2>
+        {% if visit_purpose_rows %}
+            <div class="visit-purpose-chart" role="list" aria-label="Visit counts by purpose">
+                {% for row in visit_purpose_rows %}
+                    <div class="visit-purpose-row" role="listitem">
+                        <div class="visit-purpose-label"><span>{{ row.purpose }}</span><strong>{{ row.total }}</strong></div>
+                        <div class="visit-purpose-track" aria-hidden="true"><span class="visit-purpose-bar {% cycle 'bar-green' 'bar-blue' 'bar-teal' %}" style="width: {{ row.chart_percent }}%"></span></div>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>Visit Purpose</th><th>Visit Count</th></tr></thead>
+                    <tbody>
+                        {% for row in visit_purpose_rows %}
+                            <tr><td>{{ row.purpose }}</td><td>{{ row.total }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No visits were recorded for {{ month_label }} in the records available to you.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Dispensing Summary · {{ month_label }}</h2>
+        {% if dispensing_summary %}
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Dispense Date</th>
+                            <th>Medicine</th>
+                            <th>Quantity</th>
+                            <th>Patient Visit</th>
+                            <th>Recorded By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in dispensing_summary %}
+                            <tr>
+                                <td>{{ row.day|date:'M d, Y' }}</td>
+                                <td>{{ row.medicine }}</td>
+                                <td>{{ row.quantity }} {{ row.unit }}</td>
+                                <td><a href="{% url 'visit_detail' row.visit_id %}">{{ row.patient }}</a></td>
+                                <td>{{ row.staff }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No dispensing records were recorded for {{ month_label }} in the records available to you.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Inventory Summary</h2>
+        {% if inventory %}
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Category</th>
+                            <th>Available Unexpired Stock</th>
+                            <th>Low-Stock Threshold</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for medicine in inventory %}
+                            <tr>
+                                <td><a href="{% url 'medicine_detail' medicine.pk %}">{{ medicine.generic_name }} {{ medicine.strength }}</a></td>
+                                <td>{{ medicine.category.name }}</td>
+                                <td>{{ medicine.available_stock }} {{ medicine.dispensing_unit }}</td>
+                                <td>{{ medicine.low_stock_threshold }} {{ medicine.dispensing_unit }}</td>
+                                <td>{% if medicine.available_stock <= medicine.low_stock_threshold %}<span class="inventory-status status-low">Low stock</span>{% else %}<span class="inventory-status status-normal">In stock</span>{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No active medicines are in the catalog.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Low-Stock Medicines</h2>
+        {% if low_stock_medicines %}
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>Medicine</th><th>Available Stock</th><th>Threshold</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for medicine in low_stock_medicines %}
+                            <tr>
+                                <td>{{ medicine.generic_name }} {{ medicine.strength }} <span class="inventory-status status-low">Low stock</span></td>
+                                <td>{{ medicine.available_stock }} {{ medicine.dispensing_unit }}</td>
+                                <td>{{ medicine.low_stock_threshold }} {{ medicine.dispensing_unit }}</td>
+                                <td><a href="{% url 'medicine_detail' medicine.pk %}">Review stock</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No active medicines are currently at or below their low-stock thresholds.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Near-Expiry Batches</h2>
+        <p>Non-empty batches expiring today through {{ near_expiry_end|date:'M d, Y' }}.</p>
+        {% if near_expiry_batches %}
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>Medicine</th><th>Batch</th><th>Expiry Date</th><th>Quantity Remaining</th></tr></thead>
+                    <tbody>
+                        {% for batch in near_expiry_batches %}
+                            <tr>
+                                <td>{{ batch.medicine.generic_name }} {{ batch.medicine.strength }}</td>
+                                <td>{{ batch.batch_number }} <span class="inventory-status status-near-expiry">Near expiry</span></td>
+                                <td>{{ batch.expires_on|date:'M d, Y' }}</td>
+                                <td>{{ batch.quantity_remaining }} {{ batch.medicine.dispensing_unit }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No non-empty batches are within the near-expiry window.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Expired Batches</h2>
+        {% if expired_batches %}
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>Medicine</th><th>Batch</th><th>Expired On</th><th>Quantity Remaining</th></tr></thead>
+                    <tbody>
+                        {% for batch in expired_batches %}
+                            <tr>
+                                <td>{{ batch.medicine.generic_name }} {{ batch.medicine.strength }}</td>
+                                <td>{{ batch.batch_number }} <span class="inventory-status status-expired">Expired</span></td>
+                                <td>{{ batch.expires_on|date:'M d, Y' }}</td>
+                                <td>{{ batch.quantity_remaining }} {{ batch.medicine.dispensing_unit }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No non-empty expired batches are recorded.</p>
+        {% endif %}
+    </section>
+{% endblock %}

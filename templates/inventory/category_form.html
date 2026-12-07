@@ -1,0 +1,24 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}{{ title }} | Medicine Inventory{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">INVENTORY SETUP</p>
+    <h1>{{ title }}</h1>
+    <section class="card">
+        <form method="post">
+            {% csrf_token %}
+            {% if return_to_medicine %}<input type="hidden" name="return_to" value="medicine_create">{% endif %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <p>
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </p>
+            {% endfor %}
+            <button type="submit">Save Category</button>
+            <a href="{% url 'category_list' %}">Cancel</a>
+        </form>
+    </section>
+{% endblock %}

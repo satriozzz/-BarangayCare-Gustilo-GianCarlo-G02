@@ -11,18 +11,7 @@
 <body>
 
 
-    <header class="topbar">
-        <div>
-            <strong>BarangayCare</strong>
-            <span>Patient Management</span>
-        </div>
-        <nav>
-                {% include 'includes/user_identity.html' %}
-                {% include 'includes/theme_toggle.html' %}
-            <a href="{% url 'health_worker_dashboard' %}">Dashboard</a>
-            <a href="{% url 'profile' %}">My Profile</a>
-        </nav>
-    </header>
+        {% include 'includes/theme_header.html' %}
 
     <main>
         <p class="eyebrow">HEALTH CENTER RECORDS</p>
@@ -44,10 +33,18 @@
                 placeholder="Search by patient name..."
                 value="{{ search_query }}"
             >
-        <button type="submit">Search</button>
+            <label class="filter-checkbox">
+                <input type="checkbox" name="include_inactive" value="1" {% if include_inactive %}checked{% endif %}>
+                Include inactive records
+            </label>
+            <button type="submit">Search</button>
 
         {% if search_query %}
-            <a href="{% url 'patient_list' %}">Clear</a>
+            {% if include_inactive %}
+                <a href="{% url 'patient_list' %}?include_inactive=1">Clear</a>
+            {% else %}
+                <a href="{% url 'patient_list' %}">Clear</a>
+            {% endif %}
         {% endif %}
         </form>
 
@@ -67,6 +64,7 @@
                                 <th>Sex</th>
                                 <th>Birth Date</th>
                                 <th>Contact Number</th>
+                                <th>Status</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -77,10 +75,18 @@
                                     <td>{{ patient.get_sex_display }}</td>
                                     <td>{{ patient.birth_date|date:"M d, Y" }}</td>
                                     <td>{{ patient.contact_number|default:"—" }}</td>
+                                    <td>{% if patient.is_active %}Active{% else %}Inactive{% endif %}</td>
                                     <td>
                                         <a href="{% url 'patient_detail' patient.pk %}">View</a>
                                         <a href="{% url 'patient_update' patient.pk %}">Edit</a>
-                                        <a href="{% url 'patient_delete' patient.pk %}">Delete</a>
+                                        {% if patient.is_active %}
+                                            <a href="{% url 'patient_delete' patient.pk %}">Deactivate</a>
+                                        {% else %}
+                                            <form method="post" action="{% url 'patient_reactivate' patient.pk %}" class="inline-action-form">
+                                                {% csrf_token %}
+                                                <button type="submit">Reactivate</button>
+                                            </form>
+                                        {% endif %}
                                     </td>
                                 </tr>
                             {% endfor %}

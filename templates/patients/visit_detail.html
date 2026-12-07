@@ -12,6 +12,12 @@
 <body>
     {% include 'includes/theme_header.html' %}
 
+    <main class="page-shell">
+    {% if messages %}
+        {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
+    {% endif %}
+    <p class="eyebrow">HEALTH CENTER RECORDS</p>
+    <section class="card">
     <h1>Patient Visit Details</h1>
 
     <p><strong>Patient:</strong> {{ visit.patient }}</p>
@@ -21,13 +27,28 @@
     <p><strong>Recorded By:</strong> {{ visit.created_by }}</p>
     <p><strong>Date Recorded:</strong> {{ visit.created_at|date:"F d, Y - h:i A" }}</p>
 
+    {% if visit.dispenses.all %}
+        <h2>Dispensing Records</h2>
+        <ul>
+            {% for dispense in visit.dispenses.all %}
+                <li><a href="{% url 'dispense_detail' dispense.pk %}">Dispense #{{ dispense.pk }} — {{ dispense.dispensed_at|date:"M d, Y h:i A" }}</a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
     <hr>
 
     <a href="{% url 'visit_update' visit.pk %}">Edit Visit</a>
     |
-    <a href="{% url 'visit_delete' visit.pk %}">Delete Visit</a>
+    {% if visit.dispenses.all %}
+        <span>This visit has dispensing history and cannot be deleted.</span>
+    {% else %}
+        <a href="{% url 'visit_delete' visit.pk %}">Delete Visit</a>
+    {% endif %}
     |
     <a href="{% url 'visit_list' %}">Back to Visits</a>
+    </section>
+    </main>
 
 </body>
 </html>

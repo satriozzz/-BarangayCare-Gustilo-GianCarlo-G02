@@ -1,5 +1,6 @@
 # Create your models here.
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 
 
@@ -16,6 +17,7 @@ class Patient(models.Model):
     sex = models.CharField(max_length=10, choices=SEX_CHOICES)
     address = models.TextField()
     contact_number = models.CharField(max_length=15, blank=True)
+    is_active = models.BooleanField(default=True)
 
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -63,6 +65,13 @@ class PatientVisit(models.Model):
 
     class Meta:
         ordering = ['-visit_date', '-created_at']
+
+    def clean(self):
+        super().clean()
+        if self.patient_id and not self.pk and not self.patient.is_active:
+            raise ValidationError({
+                'patient': 'Inactive patients cannot receive new visits.'
+            })
 
     def __str__(self):
         return f"{self.patient} - {self.visit_date}"
