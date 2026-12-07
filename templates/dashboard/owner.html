@@ -17,31 +17,25 @@
         <section class="admin-welcome" aria-labelledby="welcome-title">
             <div class="admin-welcome-copy">
                 <p class="admin-eyebrow"><span class="admin-eyebrow-mark" aria-hidden="true"></span> ADMINISTRATOR WORKSPACE</p>
+                <h1 id="welcome-title">Welcome, {{ request.user.first_name|default:request.user.username }}!</h1>
                 <div class="admin-center-identity">
-                    {% if health_center.logo %}<img class="admin-center-logo" src="{{ health_center.logo.url }}" alt="">{% endif %}
                     <p class="admin-center-name">{{ health_center.name }}</p>
                 </div>
-                <h1 id="welcome-title">Welcome, {{ request.user.first_name|default:request.user.username }}!</h1>
                 <p class="admin-center-location">{{ health_center.full_location }}</p>
+                <a class="admin-settings-link admin-center-settings-action" href="{% url 'health_center_settings' %}">Edit Health Center Details</a>
                 <p class="admin-welcome-description">Manage health center accounts, patient records, and patient visits from one place.</p>
             </div>
             
             <div class="admin-welcome-art">
                 <span class="admin-art-circle admin-art-circle-back"></span>
-                <span class="admin-art-circle admin-art-circle-front"></span>
-
-                {% if request.user.profile_picture %}
-                    <img
-                        class="admin-welcome-avatar"
-                        src="{{ request.user.profile_picture.url }}"
-                        alt="Your profile picture"
-                    >
+                {% if health_center.logo %}
+                    <img class="admin-center-logo-hero" src="{{ health_center.logo.url }}" alt="{{ health_center.name }} logo">
                 {% else %}
-                    <img
-                        class="admin-welcome-avatar"
-                        src="{% static 'images/default-avatar.svg' %}"
-                        alt="Default profile picture"
-                    >
+                    <span class="admin-healthcare-icon" role="img" aria-label="Health center icon">
+                        <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                            <path d="M25 9h14v16h16v14H39v16H25V39H9V25h16z" />
+                        </svg>
+                    </span>
                 {% endif %}
             </div>
 
@@ -55,7 +49,6 @@
                 </div>
                 <div class="admin-section-actions">
                     <p class="admin-section-description">Choose an area to continue.</p>
-                    <a class="admin-settings-link" href="{% url 'health_center_settings' %}">Health Center Settings</a>
                 </div>
             </div>
 

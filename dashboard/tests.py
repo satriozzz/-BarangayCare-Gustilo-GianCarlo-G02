@@ -43,6 +43,9 @@ class HealthCenterDashboardTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, 'Barangay Health Center')
                 self.assertContains(response, 'Your Barangay, Your Municipality/City, Your Province')
+                if user == self.admin:
+                    self.assertContains(response, 'admin-healthcare-icon')
+                    self.assertNotContains(response, 'admin-welcome-avatar')
 
         self.assertFalse(HealthCenterSettings.objects.exists())
 
@@ -68,6 +71,28 @@ class HealthCenterDashboardTests(TestCase):
                 dashboard = self.client.get(reverse(dashboard_name))
                 self.assertContains(dashboard, 'Mabolo Health Center')
                 self.assertContains(dashboard, 'Mabolo, Cebu City, Cebu')
+                self.assertNotContains(dashboard, 'Your Barangay')
+
+        homepage = self.client.get(reverse('home'))
+        self.assertContains(homepage, 'Mabolo Health Center')
+        self.assertContains(homepage, 'Mabolo, Cebu City, Cebu')
+        self.assertNotContains(homepage, 'Your Barangay')
+
+    def test_admin_can_open_settings_from_dashboard_and_edit_named_fields(self):
+        self.client.force_login(self.admin)
+        dashboard = self.client.get(reverse('admin_dashboard'))
+        self.assertContains(dashboard, reverse('health_center_settings'))
+        self.assertContains(dashboard, 'Edit Health Center Details')
+
+        response = self.client.get(reverse('health_center_settings'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Health Center Name')
+        self.assertContains(response, 'Barangay')
+        self.assertContains(response, 'Municipality/City')
+        self.assertContains(response, 'Province')
+        self.assertContains(response, 'Health Center Logo')
+
+        self.assertContains(response, f'href="{reverse("admin_dashboard")}"')
 
     def test_only_admin_can_open_or_save_health_center_settings(self):
         self.client.force_login(self.worker)
@@ -125,6 +150,9 @@ class HealthCenterDashboardTests(TestCase):
         self.assertIn(':root[data-theme="dark"] .health-center-mark', shared_css)
         self.assertIn(':root[data-theme="dark"] .status-near-expiry', shared_css)
         self.assertIn(':root[data-theme="dark"] .admin-card-patients .admin-card-icon', dashboard_css)
+        self.assertIn('.admin-center-logo-hero', dashboard_css)
+        self.assertIn('@media (max-width: 480px)', dashboard_css)
+        self.assertIn('width: 146px;', dashboard_css)
 
         self.client.force_login(self.worker)
         response = self.client.get(reverse('health_worker_dashboard'))
@@ -153,6 +181,11 @@ class HealthCenterDashboardTests(TestCase):
         self.assertTrue(settings.logo)
         self.assertTrue(settings.logo.storage.exists(settings.logo.name))
 
+        dashboard = self.client.get(reverse('admin_dashboard'))
+        self.assertContains(dashboard, 'admin-center-logo-hero')
+        self.assertContains(dashboard, settings.logo.url)
+        self.assertNotContains(dashboard, 'admin-healthcare-icon')
+
         response = self.client.post(reverse('health_center_settings'), {
             'name': settings.name,
             'barangay': settings.barangay,
@@ -163,3 +196,45 @@ class HealthCenterDashboardTests(TestCase):
         self.assertRedirects(response, reverse('health_center_settings'))
         settings.refresh_from_db()
         self.assertFalse(settings.logo)
+
+        dashboard = self.client.get(reverse('admin_dashboard'))
+        self.assertContains(dashboard, 'admin-healthcare-icon')
+        self.assertNotContains(dashboard, 'admin-center-logo-hero')
+
+
+class PublicLandingPageTests(TestCase):
+    def test_homepage_is_public_and_links_to_the_existing_login(self):
+        response = self.client.get(reverse('home'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Better Healthcare Management, Closer to Home.')
+        self.assertContains(response, reverse('login'))
+        self.assertContains(response, 'Patient Records Management')
+        self.assertContains(response, 'Medicine Dispensing')
+
+    def test_login_and_role_dashboard_urls_still_work(self):
+        login_response = self.client.get(reverse('login'))
+        self.assertEqual(login_response.status_code, 200)
+
+        admin = CustomUser.objects.create_user(
+            username='landing-admin@example.com',
+            email='landing-admin@example.com',
+            role=CustomUser.Role.ADMIN,
+        )
+        worker = CustomUser.objects.create_user(
+            username='landing-worker@example.com',
+            email='landing-worker@example.com',
+            role=CustomUser.Role.HEALTH_WORKER,
+        )
+
+        self.client.force_login(admin)
+        self.assertEqual(
+            self.client.get(reverse('admin_dashboard')).status_code,
+            200,
+        )
+
+        self.client.force_login(worker)
+        self.assertEqual(
+            self.client.get(reverse('health_worker_dashboard')).status_code,
+            200,
+        )

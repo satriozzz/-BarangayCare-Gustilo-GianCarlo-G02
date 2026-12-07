@@ -35,8 +35,20 @@ class AccountFeatureTests(TestCase):
         response = self.client.get(reverse('login'))
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'href="{reverse("home")}"')
         self.assertContains(response, 'Username:')
         self.assertNotContains(response, 'name="username" type="text"')
+
+    def test_account_management_pages_have_safe_parent_back_buttons(self):
+        self.client.force_login(self.admin)
+        staff_page = self.client.get(reverse('staff_create'))
+        self.assertContains(staff_page, f'href="{reverse("admin_dashboard")}"')
+
+        profile = self.client.get(reverse('profile'))
+        self.assertContains(profile, f'href="{reverse("admin_dashboard")}"')
+
+        profile_edit = self.client.get(reverse('profile_edit'))
+        self.assertContains(profile_edit, f'href="{reverse("profile")}"')
 
     def test_admin_can_create_health_worker_account(self):
         self.client.force_login(self.admin)

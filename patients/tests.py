@@ -113,6 +113,39 @@ class PatientVisitTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
 
+    def test_patient_and_visit_back_links_keep_safe_parent_routes_and_list_filters(self):
+        self.client.force_login(self.worker)
+
+        patient_list = self.client.get(
+            reverse('patient_list') + '?search=Juan&include_inactive=1'
+        )
+        self.assertContains(
+            patient_list,
+            f'href="{reverse("health_worker_dashboard")}"',
+        )
+        self.assertContains(
+            patient_list,
+            f'href="{reverse("patient_detail", args=[self.patient.pk])}?search=Juan&amp;include_inactive=1"',
+        )
+
+        patient_detail = self.client.get(
+            reverse('patient_detail', args=[self.patient.pk])
+            + '?search=Juan&include_inactive=1'
+        )
+        self.assertContains(
+            patient_detail,
+            f'href="{reverse("patient_list")}?search=Juan&amp;include_inactive=1"',
+        )
+
+        visit_create = self.client.get(reverse('visit_create'))
+        self.assertContains(visit_create, f'href="{reverse("visit_list")}"')
+
+        visit_update = self.client.get(reverse('visit_update', args=[self.visit.pk]))
+        self.assertContains(
+            visit_update,
+            f'href="{reverse("patient_detail", args=[self.patient.pk])}"',
+        )
+
     # TEST 5: Prevent access to another worker's visit
     def test_cannot_view_other_workers_visit(self):
         self.client.force_login(self.worker)

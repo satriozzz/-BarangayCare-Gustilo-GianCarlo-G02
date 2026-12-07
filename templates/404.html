@@ -13,6 +13,8 @@
         {% include 'includes/theme_header.html' %}
 
     <main class="page-shell">
+        {% url 'home' as back_url %}
+        {% include 'includes/back_button.html' with back_url=back_url %}
         <section class="card error-card">
         <p class="eyebrow">ERROR 404</p>
         <h1>Page not found</h1>

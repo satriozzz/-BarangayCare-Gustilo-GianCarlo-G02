@@ -13,6 +13,8 @@
     {% include 'includes/theme_header.html' %}
 
     <main class="page-shell">
+    {% url 'visit_detail' visit.pk as back_url %}
+    {% include 'includes/back_button.html' with back_url=back_url %}
     <p class="eyebrow">HEALTH CENTER RECORDS</p>
     <section class="card">
     <h1>Delete Patient Visit</h1>

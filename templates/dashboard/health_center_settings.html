@@ -11,6 +11,8 @@
 <body>
     {% include 'includes/theme_header.html' %}
     <main class="page-shell health-center-settings-page">
+        {% url 'admin_dashboard' as back_url %}
+        {% include 'includes/back_button.html' with back_url=back_url %}
         {% if messages %}
             {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
         {% endif %}

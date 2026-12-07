@@ -41,11 +41,20 @@ if not SECRET_KEY:
 # Keep local development convenient; production must set DEBUG=False.
 DEBUG = env_bool('DEBUG', False)
 
+# Render sets this built-in environment variable for every service.
+IS_RENDER = env_bool('RENDER', False)
+
 # Django's test client and the local development server use ordinary HTTP by
 # default. Keep their cookie and redirect behavior convenient without
 # changing the settings used by a production WSGI server.
-MANAGEMENT_COMMAND = sys.argv[1] if len(sys.argv) > 1 else ''
-LOCAL_HTTP_COMMAND = MANAGEMENT_COMMAND in {'runserver', 'test'}
+MANAGEMENT_COMMAND = next(
+    (argument for argument in sys.argv[1:] if argument in {'runserver', 'test'}),
+    '',
+)
+RUNNING_TESTS = MANAGEMENT_COMMAND == 'test'
+LOCAL_HTTP_COMMAND = RUNNING_TESTS or (
+    MANAGEMENT_COMMAND == 'runserver' and not IS_RENDER
+)
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -62,7 +71,11 @@ CSRF_TRUSTED_ORIGINS = [
 SECURE_SSL_REDIRECT = env_bool('SECURE_SSL_REDIRECT', not DEBUG)
 SESSION_COOKIE_SECURE = env_bool('SESSION_COOKIE_SECURE', not DEBUG)
 CSRF_COOKIE_SECURE = env_bool('CSRF_COOKIE_SECURE', not DEBUG)
-if LOCAL_HTTP_COMMAND:
+if IS_RENDER:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+elif LOCAL_HTTP_COMMAND:
     SECURE_SSL_REDIRECT = False
     SESSION_COOKIE_SECURE = False
     CSRF_COOKIE_SECURE = False
@@ -105,9 +118,14 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
-if LOCAL_HTTP_COMMAND:
-    # runserver already serves local static files; tests have no collectstatic output.
+if RUNNING_TESTS:
+    # Tests need isolated static storage and do not serve static files.
     MIDDLEWARE.remove('whitenoise.middleware.WhiteNoiseMiddleware')
+elif LOCAL_HTTP_COMMAND:
+    # With DEBUG=False, let WhiteNoise serve source static files during local
+    # runserver without requiring collectstatic or a manifest.
+    WHITENOISE_AUTOREFRESH = True
+    WHITENOISE_USE_FINDERS = True
 
 ROOT_URLCONF = 'BarangayCare.urls'
 
@@ -205,8 +223,16 @@ STORAGES = {
     },
 }
 
+# Local runserver has no collectstatic manifest to read when DEBUG=False.
+# Use normal source-file URLs locally while keeping WhiteNoise's manifest
+# storage for production deployments.
+if MANAGEMENT_COMMAND == 'runserver' and not IS_RENDER:
+    STORAGES['staticfiles'] = {
+        'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
+    }
+
 # Automated tests use isolated in-memory storage instead of Supabase.
-if MANAGEMENT_COMMAND == 'test':
+if RUNNING_TESTS:
     STORAGES['default'] = {
         'BACKEND': 'django.core.files.storage.InMemoryStorage',
     }

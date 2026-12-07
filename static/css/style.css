@@ -60,6 +60,46 @@ html {
     box-sizing: border-box;
 }
 
+.page-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 40px;
+    margin: 0 0 18px;
+    padding: 8px 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.2;
+    text-decoration: none;
+    box-shadow: var(--shadow);
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.page-back-button:hover {
+    border-color: var(--primary);
+    background: var(--surface-alt);
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.page-back-button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.page-back-button span:first-child {
+    font-size: 18px;
+    line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-back-button { transition: none; }
+}
+
 body {
     max-width: 1200px;
     margin: 32px auto;

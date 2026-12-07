@@ -4,6 +4,8 @@
 {% block title %}Record Medicine Dispense | BarangayCare{% endblock %}
 
 {% block content %}
+    {% url 'dispense_list' as back_url %}
+    {% include 'includes/back_button.html' with back_url=back_url %}
     <p class="eyebrow">HEALTH CENTER RECORDS</p>
     <h1>Record Medicine Dispense</h1>
     <p>Choose a patient visit and the medicines given. Stock will be allocated from the earliest-expiring batches first.</p>

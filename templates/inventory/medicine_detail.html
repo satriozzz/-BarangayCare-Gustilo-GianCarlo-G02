@@ -3,6 +3,8 @@
 {% block title %}{{ medicine.generic_name }} | Medicine Inventory{% endblock %}
 
 {% block content %}
+    {% url 'inventory_home' as back_url %}
+    {% include 'includes/back_button.html' with back_url=back_url back_query=request.GET.urlencode %}
     <p class="eyebrow">MEDICINE CATALOG</p>
     <div class="page-heading">
         <div>
@@ -10,12 +12,11 @@
             <p>{{ medicine.brand_name|default:'Generic' }} · {{ medicine.form }} · {{ medicine.category.name }}</p>
         </div>
         <div>
-            <a href="{% url 'medicine_update' medicine.pk %}" class="button">Edit Medicine</a>
+            <a href="{% url 'medicine_update' medicine.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="button">Edit Medicine</a>
             {% if medicine.is_active %}
-                <a href="{% url 'stock_batch_create' medicine.pk %}" class="button">+ Receive Stock</a>
-                <a href="{% url 'medicine_deactivate' medicine.pk %}">Deactivate</a>
+                <a href="{% url 'stock_batch_create' medicine.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="button">+ Receive Stock</a>
+                <a href="{% url 'medicine_deactivate' medicine.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">Deactivate</a>
             {% endif %}
-            <a href="{% url 'inventory_home' %}">Back to Inventory</a>
         </div>
     </div>
 
