@@ -7,6 +7,13 @@ class HealthCenterSettingsForm(forms.ModelForm):
     class Meta:
         model = HealthCenterSettings
         fields = ['name', 'barangay', 'municipality', 'province', 'logo']
+        labels = {
+            'name': 'Health Center Name',
+            'barangay': 'Barangay',
+            'municipality': 'Municipality/City',
+            'province': 'Province',
+            'logo': 'Health Center Logo',
+        }
         widgets = {
             'logo': forms.ClearableFileInput(attrs={
                 'accept': '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp',

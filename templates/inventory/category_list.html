@@ -3,6 +3,8 @@
 {% block title %}Medicine Categories | BarangayCare{% endblock %}
 
 {% block content %}
+    {% url 'inventory_home' as back_url %}
+    {% include 'includes/back_button.html' with back_url=back_url %}
     <p class="eyebrow">INVENTORY SETUP</p>
     <div class="page-heading">
         <div>
@@ -11,7 +13,6 @@
         </div>
         <div>
             <a href="{% url 'category_create' %}" class="button">+ Add Category</a>
-            <a href="{% url 'inventory_home' %}">Back to Inventory</a>
         </div>
     </div>
 

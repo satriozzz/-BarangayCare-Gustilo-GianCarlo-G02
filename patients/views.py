@@ -219,7 +219,8 @@ def visit_update(request, pk):
 
     return render(request, 'patients/visit_form.html', {
         'form': form,
-        'title': 'Edit Patient Visit'
+        'title': 'Edit Patient Visit',
+        'visit': visit,
     })
 
 

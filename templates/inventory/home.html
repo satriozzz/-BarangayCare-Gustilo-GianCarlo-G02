@@ -3,6 +3,12 @@
 {% block title %}Medicine Inventory | BarangayCare{% endblock %}
 
 {% block content %}
+    {% if user.role == 'ADMIN' %}
+        {% url 'admin_dashboard' as back_url %}
+    {% else %}
+        {% url 'health_worker_dashboard' as back_url %}
+    {% endif %}
+    {% include 'includes/back_button.html' with back_url=back_url %}
     <p class="eyebrow">HEALTH CENTER RECORDS</p>
     <div class="page-heading">
         <div>
@@ -10,7 +16,7 @@
             <p>Manage medicines and monitor stock by batch and expiry date.</p>
         </div>
         <div>
-            <a href="{% url 'medicine_create' %}" class="button">+ Add Medicine</a>
+            <a href="{% url 'medicine_create' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="button">+ Add Medicine</a>
             <a href="{% url 'dispense_create' %}" class="button">Record Dispense</a>
             <a href="{% url 'dispense_list' %}">Dispensing History</a>
             <a href="{% url 'category_list' %}">Manage Categories</a>
@@ -102,8 +108,8 @@
                                     {% endif %}
                                 </td>
                                 <td>
-                                    <a href="{% url 'medicine_detail' medicine.pk %}">View</a>
-                                    <a href="{% url 'medicine_update' medicine.pk %}">Edit</a>
+                                    <a href="{% url 'medicine_detail' medicine.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">View</a>
+                                    <a href="{% url 'medicine_update' medicine.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">Edit</a>
                                 </td>
                             </tr>
                         {% endfor %}

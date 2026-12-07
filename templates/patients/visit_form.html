@@ -13,6 +13,12 @@
     {% include 'includes/theme_header.html' %}
 
     <main class="page-shell">
+    {% if visit %}
+        {% url 'patient_detail' visit.patient_id as back_url %}
+    {% else %}
+        {% url 'visit_list' as back_url %}
+    {% endif %}
+    {% include 'includes/back_button.html' with back_url=back_url %}
     <p class="eyebrow">HEALTH CENTER RECORDS</p>
     <section class="card">
     <h1>{{ title }}</h1>
@@ -37,7 +43,11 @@
         {% endfor %}
 
         <button type="submit">Save Visit</button>
-        <a href="{% url 'visit_list' %}">Cancel</a>
+        {% if visit %}
+            <a href="{% url 'patient_detail' visit.patient_id %}">Cancel</a>
+        {% else %}
+            <a href="{% url 'visit_list' %}">Cancel</a>
+        {% endif %}
     </form>
     </section>
     </main>
